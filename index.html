@@ -12,7 +12,6 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Theorie Turbo</title>
-<meta name="claude:search" content="Lern-App für die Führerschein-Theorie Klasse B, die nur die Fragen enthält, die man noch nicht kann. Man lernt in Runden, schwächste Fragen zuerst, bis jede Frage dreimal hintereinander sitzt, und kann eine Prüfung mit Fehlerpunkten simulieren. Asphalt-Look mit Fahrbahnmarkierung und einem Auto, das Richtung Ziel fährt. Ähnlich wie eine Karteikarten- oder Fahrschul-App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +23,6 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f2ec,#16191c);--card:light-dark(#fff,#21262b);--ink:light-dark(#15181b,#eef0f2);--mut:light-dark(#5d646b,#9aa3ab);
 --line:light-dark(#dcdad2,#323940);--blue:#0a5fb4;--red:#d7261e;--yel:#f5c400;--ok:#1d8a4a;--asph:#2b3036}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -34,18 +32,17 @@ h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line
 .brand i{display:inline-block;width:22px;height:22px;background:var(--yel);transform:rotate(45deg);border:3px solid #fff;outline:1px solid var(--line);border-radius:2px}
 .chip{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .hero{background:var(--asph);color:#fff;border-radius:18px;overflow:hidden;margin-bottom:16px}
-.hero .txt{padding:20px 20px 6px}
-.hero .big{font-size:clamp(48px,14vw,72px)}
-.hero p{margin:4px 0 0;color:#c9d0d6}
+.hero .txt{padding:20px 20px 6px}.hero .big{font-size:clamp(48px,14vw,72px)}.hero p{margin:4px 0 0;color:#c9d0d6}
 .road{display:block;width:100%;height:110px}
-.btns{display:grid;gap:10px;margin-bottom:22px}
+.btns{display:grid;gap:10px;margin-bottom:22px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 .b{min-height:56px;border-radius:14px;padding:12px 18px;font-weight:600;font-size:17px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line)}
 .b small{font-weight:400;color:var(--mut);font-size:14px}
 .b.p{background:var(--blue);color:#fff;border-color:var(--blue)}.b.p small{color:#cfe2f7}
 .b.r{background:var(--red);color:#fff;border-color:var(--red)}.b.r small{color:#ffd9d6}
+.b.y{background:var(--yel);color:#111;border-color:var(--yel)}.b.y small{color:#3d3500}
 .b:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 h2{font-size:26px;margin:26px 0 10px}
 .tl{display:grid;gap:8px}
 .t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
@@ -53,16 +50,14 @@ h2{font-size:26px;margin:26px 0 10px}
 .bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
 .note{font-size:14px;color:var(--mut);margin-top:10px}
 .rule{background:var(--card);border-left:5px solid var(--yel);padding:12px 14px;border-radius:10px;font-size:15px}
-.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
-.empty b{font:700 24px "Barlow Condensed",sans-serif;display:block;margin-bottom:6px}
-.empty ol{margin:8px 0 0;padding-left:22px}.empty li{margin:4px 0}
+.warn{background:light-dark(#fff6d6,#3a3214);border-left:5px solid var(--yel);padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
 .qh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .x{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;flex:none}
 .prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .fp{background:var(--yel);color:#111;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.qt{font-size:21px;font-weight:600;line-height:1.35;margin:0 0 14px}
-.pic{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:0 0 14px;background:var(--card)}
+.qt{font-size:21px;font-weight:600;line-height:1.35;margin:0 0 14px;white-space:pre-line}
+.pic{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:0 0 14px;background:#0002}
 .opts{display:grid;gap:10px}
 .o{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:56px;font-size:17px}
 .o .bx{flex:none;width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;margin-top:1px;display:grid;place-items:center;font-size:15px;color:#fff}
@@ -75,8 +70,7 @@ h2{font-size:26px;margin:26px 0 10px}
 .num span{font-size:18px;color:var(--mut)}
 .hint{font-size:14px;color:var(--mut);margin:10px 0 0}
 .ex{margin-top:16px;border-radius:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
-.ex b{display:block;font-size:18px;margin-bottom:4px}
-.ex.ok b{color:var(--ok)}.ex.no b{color:var(--red)}
+.ex b{display:block;font-size:18px;margin-bottom:4px}.ex.ok b{color:var(--ok)}.ex.no b{color:var(--red)}
 .go{position:sticky;bottom:12px;margin-top:18px;width:100%;min-height:58px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:18px;box-shadow:0 6px 18px #0003}
 .go:disabled{opacity:.5}
 .res{text-align:center;padding:26px 18px;border-radius:18px;color:#fff;margin-bottom:16px}
@@ -84,117 +78,282 @@ h2{font-size:26px;margin:26px 0 10px}
 .wl{display:grid;gap:10px}.wl .ex{margin:0}
 .conf{display:none;gap:8px;margin-top:8px}.conf.show{display:flex}
 .lnk{background:none;color:var(--mut);text-decoration:underline;padding:10px 0;font-size:14px}
+/* Karteikarte */
+.fc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;min-height:260px;cursor:pointer}
+.fc .sol{border-top:2px dashed var(--line);margin-top:14px;padding-top:14px}
+.fc .sol li{color:var(--ok);font-weight:600;margin:4px 0}.fc .sol li.f{color:var(--mut);font-weight:400;text-decoration:line-through}
+.fc .tap{color:var(--mut);font-size:15px;text-align:center;margin-top:18px}
+/* Import */
+.load{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--yel);border-radius:50%;margin:6px auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.shot{display:block;width:100%;max-height:260px;object-fit:contain;object-position:top;border-radius:12px;background:#0002;margin-bottom:12px}
+.shot.full{max-height:none}
+label.l{display:block;font-weight:600;margin:12px 0 6px}
+textarea,select,.in{width:100%;font:16px/1.4 Barlow,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.ans{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;margin-bottom:8px}
+.ck{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:700;color:var(--line)}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans textarea{min-height:44px}
+.del{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:20px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.li img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#0002}.li p{margin:0;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><p>Lade …</p></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="bk" accept="application/json,.json" hidden>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
-// Themen wie im amtlichen Fragenkatalog (grob)
 const T={g:'Gefahrenlehre',v:'Verhalten im Verkehr',vf:'Vorfahrt & Vorrang',z:'Verkehrszeichen',w:'Umweltschutz',t:'Technik & Betrieb',e:'Eignung, Alkohol & Probezeit'};
-// Deine Lücken-Fragen aus den Screenshots.
-// {id:'eindeutige Nummer', nr:'amtliche Nr.', t:Thema, fp:Fehlerpunkte, q:'Frage', a:[[Text,richtig]] oder {n:Zahl,u:Einheit}, e:'Erklärung', img:'bilder/x.jpg'}
-const Q=[
-];
-const N=Q.length,KEY='theorie-turbo-luecken-v1',GOAL=3,app=document.getElementById('app');
-let S={c:{},ex:[]};
+const KEY='theorie-turbo-luecken-v1',GOAL=3,app=document.getElementById('app'),fileIn=document.getElementById('file'),bkIn=document.getElementById('bk');
+const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// ---------- Speicher: Fragen in IndexedDB, Fortschritt in localStorage ----------
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('theorie-turbo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const st=db.transaction('kv',mode).objectStore('kv'),rq=fn(st);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}));
+let Q=[],S={c:{},ex:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveQ=()=>idb('readwrite',st=>st.put(Q,'qs')).catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const card=id=>S.c[id]||(S.c[id]={b:0,n:0,w:0});
 const sits=q=>(S.c[q.id]?.b||0)>=GOAL;
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function ready(){if(!N)return 0;let s=0;for(const q of Q)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*N)*100)}
 const open=()=>Q.filter(q=>!sits(q));
+const N=()=>Q.length;
+function ready(){if(!N())return 0;let s=0;for(const q of Q)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*N())*100)}
 function pick(list,n){return list.map(q=>{const c=S.c[q.id]||{b:0,n:0,w:0};return[q,c.b*10-(c.n?0:3)-c.w*2+Math.random()*6]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
 function road(p){const x=30+p/100*520;
-return `<svg class="road" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
-<rect width="600" height="110" fill="#2b3036"/><rect y="14" width="600" height="4" fill="#e9ecef"/><rect y="92" width="600" height="4" fill="#e9ecef"/>
+return `<svg class="road" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true"><rect width="600" height="110" fill="#2b3036"/><rect y="14" width="600" height="4" fill="#e9ecef"/><rect y="92" width="600" height="4" fill="#e9ecef"/>
 ${Array.from({length:15},(_,i)=>`<rect x="${i*42}" y="53" width="22" height="4" fill="${i*42<x?'#f5c400':'#6c757d'}"/>`).join('')}
 <rect x="566" y="14" width="10" height="82" fill="url(#ck)"/><defs><pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><rect x="5" y="5" width="5" height="5" fill="#fff"/></pattern></defs>
 <g transform="translate(${x-30},26)"><rect x="2" y="30" width="56" height="6" rx="3" fill="#0006"/><rect x="0" y="4" width="58" height="26" rx="8" fill="#0a5fb4"/><rect x="10" y="0" width="30" height="14" rx="5" fill="#0a5fb4"/><rect x="14" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="27" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="52" y="10" width="6" height="6" rx="2" fill="#f5c400"/><circle cx="14" cy="30" r="6" fill="#111"/><circle cx="44" cy="30" r="6" fill="#111"/></g></svg>`}
+const head=c=>`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">${c}</span></div>`;
+// ---------- Startseite ----------
+let R=null;
 function home(){
-R=null;
-const r=ready(),done=Q.filter(sits).length,op=open().length;
-const head=`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">Klasse B · meine Lücken</span></div>`;
-if(!N){app.innerHTML=head+`<section class="hero"><div class="txt"><div class="big">0 Fragen</div><p>Hier landen nur die Fragen, die du noch nicht kannst.</p></div>${road(0)}</section>
-<div class="empty"><b>So funktioniert's</b>
-<ol><li>Geh in der App deiner Fahrschule alle Fragen durch.</li><li>Jede Frage, die du nicht weißt: Screenshot machen – am besten, nachdem du auf „Prüfen“ getippt hast, damit die richtige Lösung zu sehen ist.</li><li>Schick Claude die Screenshots, gern 10–20 auf einmal.</li><li>Claude baut sie hier ein – mit Erklärung, warum die Antwort stimmt.</li></ol></div>
-<p class="note">Dein Fortschritt wird in diesem Browser gespeichert und bleibt erhalten, wenn neue Fragen dazukommen.</p>`;return}
+R=null;const n=N(),r=ready(),done=Q.filter(sits).length,op=open().length;
+if(!n){app.innerHTML=head('Klasse B · meine Lücken')+`<section class="hero"><div class="txt"><div class="big">0 Fragen</div><p>Hier landen nur die Fragen, die du noch nicht kannst.</p></div>${road(0)}</section>
+<div class="btns"><button class="b y" id="add">Screenshots hinzufügen<small>aus deinen Fotos</small></button></div>
+<div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen, alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus und macht Karten draus.</div>
+<p class="note"><button class="lnk" id="imp" style="padding:0">Backup laden</button></p>`;
+$('#add').onclick=()=>fileIn.click();$('#imp').onclick=()=>bkIn.click();scrollTo(0,0);return}
 const used=Object.keys(T).filter(k=>Q.some(q=>q.t===k));
 const tops=used.map(k=>{const l=Q.filter(q=>q.t===k),ok=l.filter(sits).length;return `<button class="t" data-t="${k}"><b>${T[k]}</b><span>${ok}/${l.length} sitzen</span><div class="bar"><i style="width:${ok/l.length*100}%"></i></div></button>`}).join('');
-const ex=S.ex.slice(-5).reverse().map(e=>`<div class="t" style="cursor:default"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} Fehlerpunkte · ${esc(e.d)}</span></div>`).join('');
-app.innerHTML=head+`<section class="hero"><div class="txt"><div class="big">${r} %</div><p>${done} von ${N} Lücken geschlossen${op?` · noch ${op} offen`:' · alles sitzt!'}</p></div>${road(r)}</section>
+const ex=S.ex.slice(-5).reverse().map(e=>`<div class="t"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} Fehlerpunkte · ${esc(e.d)}</span></div>`).join('');
+app.innerHTML=head('Klasse B · meine Lücken')+`<section class="hero"><div class="txt"><div class="big">${r} %</div><p>${done} von ${n} Lücken geschlossen${op?` · noch ${op} offen`:' · alles sitzt!'}</p></div>${road(r)}</section>
 <div class="btns">
-<button class="b p" id="learn" ${op?'':'disabled'}>Lücken lernen<small>${Math.min(15,op)} Fragen, schwächste zuerst</small></button>
-<button class="b" id="all">Alle wiederholen<small>auch die, die schon sitzen</small></button>
-<button class="b r" id="exam">Prüfung simulieren<small>${Math.min(30,N)} Fragen mit Fehlerpunkten</small></button>
+<button class="b p" id="learn" ${op?'':'disabled'}>Quiz: Lücken lernen<small>${Math.min(15,op)} Fragen</small></button>
+<button class="b" id="cards">Karteikarten<small>schnell durchklicken</small></button>
+<div class="row2"><button class="b" id="all">Alle wiederholen</button><button class="b r" id="exam">Prüfung<small>${Math.min(30,n)} Fr.</small></button></div>
+<button class="b y" id="add">Screenshots hinzufügen<small>${n} Fragen drin</small></button>
 </div>
-<div class="rule"><b>Wann sitzt eine Frage?</b> Wenn du sie ${GOAL}× hintereinander richtig hast. Eine falsche Antwort setzt sie auf 0 zurück. In der echten Prüfung: höchstens 10 Fehlerpunkte, und nicht zwei 5-Punkte-Fragen falsch.</div>
+<div class="rule"><b>Wann sitzt eine Frage?</b> Wenn du sie ${GOAL}× hintereinander richtig hast. Falsch setzt sie auf 0 zurück. Prüfung: höchstens 10 Fehlerpunkte, und nicht zwei 5-Punkte-Fragen falsch.</div>
 ${used.length>1?`<h2>Themen</h2><div class="tl">${tops}</div>`:''}
 ${ex?`<h2>Letzte Prüfungen</h2><div class="tl">${ex}</div>`:''}
-<p class="note">Neue Fragen? Einfach weitere Screenshots an Claude schicken – sie kommen hier dazu, dein Fortschritt bleibt.</p>
-<button class="lnk" id="rs">Fortschritt zurücksetzen</button>
-<div class="conf" id="cf"><button class="b r" id="rsy" style="min-height:44px">Ja, alles löschen</button><button class="b" id="rsn" style="min-height:44px">Abbrechen</button></div>`;
-const $=s=>app.querySelector(s);
+<h2>Meine Fragen</h2><button class="b" id="list">Alle ${n} Fragen ansehen<small>bearbeiten, löschen</small></button>
+<p class="note">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
+<div class="row2"><button class="b" id="exp" style="min-height:48px">Backup speichern</button><button class="b" id="imp" style="min-height:48px">Backup laden</button></div>
+<button class="lnk" id="rs">Lernfortschritt zurücksetzen</button>
+<div class="conf" id="cf"><button class="b r" id="rsy" style="min-height:44px">Ja, zurücksetzen</button><button class="b" id="rsn" style="min-height:44px">Abbrechen</button></div>`;
 $('#learn').onclick=()=>start('learn',pick(open(),15));
+$('#cards').onclick=()=>{const o=open();startCards(pick(o.length?o:Q,30))};
 $('#all').onclick=()=>start('learn',pick(Q,20));
 $('#exam').onclick=()=>start('exam',shuf(Q).slice(0,30));
-app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,l=Q.filter(q=>q.t===k),o=l.filter(q=>!sits(q));start('learn',pick(o.length?o:l,15))});
-$('#rs').onclick=()=>$('#cf').classList.add('show');
-$('#rsn').onclick=()=>$('#cf').classList.remove('show');
+$('#add').onclick=()=>fileIn.click();
+$('#list').onclick=list;$('#exp').onclick=exportBk;$('#imp').onclick=()=>bkIn.click();
+$$('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,l=Q.filter(q=>q.t===k),o=l.filter(q=>!sits(q));start('learn',pick(o.length?o:l,15))});
+$('#rs').onclick=()=>$('#cf').classList.add('show');$('#rsn').onclick=()=>$('#cf').classList.remove('show');
 $('#rsy').onclick=()=>{S={c:{},ex:[]};save();home()};
 scrollTo(0,0)}
-let R=null;
+// ---------- Quiz ----------
+const isNum=q=>!Array.isArray(q.a);
+const sol=q=>isNum(q)?String(q.a.n).replace('.',',')+' '+esc(q.a.u):q.a.filter(x=>x[1]).map(x=>esc(x[0])).join(' · ');
+const pic=q=>q.img?`<img class="pic" src="${q.img}" alt="Bild zur Frage">`:'';
 function start(mode,list){if(!list.length)return;R={mode,list,i:0,ok:0,fp:0,five:0,wrong:[],re:{}};ask()}
 function ask(){
-const q=R.list[R.i],num=!Array.isArray(q.a);
+const q=R.list[R.i],num=isNum(q);
 R.cur={q,num,sel:new Set(),done:false,order:num?[]:shuf(q.a.map((_,k)=>k))};
 app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${R.i/R.list.length*100}%"></i></div><span class="chip">${R.i+1}/${R.list.length}</span></div>
-<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${q.nr?`<span class="chip">Nr. ${esc(q.nr)}</span>`:''}${R.mode==='exam'?'<span class="chip">Prüfung</span>':''}</div>
-${q.img?`<img class="pic" src="${esc(q.img)}" alt="Bild zur Frage">`:''}<p class="qt">${esc(q.q)}</p>
+<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${q.nr?`<span class="chip">${esc(q.nr)}</span>`:''}${R.mode==='exam'?'<span class="chip">Prüfung</span>':''}</div>
+${pic(q)}<p class="qt">${esc(q.q)}</p>
 ${num?`<div class="num"><input id="ni" inputmode="decimal" autocomplete="off" placeholder="Zahl"><span>${esc(q.a.u)}</span></div>`:`<div class="opts">${R.cur.order.map(k=>`<button class="o" data-k="${k}"><span class="bx"></span><span>${esc(q.a[k][0])}</span></button>`).join('')}</div><p class="hint">Eine oder mehrere Antworten können richtig sein.</p>`}
 <div id="fb"></div><button class="go" id="go" disabled>Prüfen</button>`;
-app.querySelector('#cl').onclick=()=>{R.mode==='exam'&&R.i>0?finish():home()};
-app.querySelectorAll('.o').forEach(b=>b.onclick=()=>toggle(b));
-const ni=app.querySelector('#ni');if(ni){ni.focus({preventScroll:true});ni.oninput=()=>app.querySelector('#go').disabled=!ni.value.trim()}
-app.querySelector('#go').onclick=()=>R.cur.done?next():check();
+$('#cl').onclick=()=>{R.mode==='exam'&&R.i>0?finish():home()};
+$$('.o').forEach(b=>b.onclick=()=>toggle(b));
+const ni=$('#ni');if(ni){ni.oninput=()=>$('#go').disabled=!ni.value.trim()}
+$('#go').onclick=()=>R.cur.done?next():check();
 scrollTo(0,0)}
-function toggle(b){if(R.cur.done)return;const k=+b.dataset.k;R.cur.sel.has(k)?R.cur.sel.delete(k):R.cur.sel.add(k);b.classList.toggle('on');app.querySelector('#go').disabled=!R.cur.sel.size}
-const sol=q=>Array.isArray(q.a)?q.a.filter(x=>x[1]).map(x=>esc(x[0])).join(' · '):String(q.a.n).replace('.',',')+' '+esc(q.a.u);
+function toggle(b){if(R.cur.done)return;const k=+b.dataset.k;R.cur.sel.has(k)?R.cur.sel.delete(k):R.cur.sel.add(k);b.classList.toggle('on');$('#go').disabled=!R.cur.sel.size}
+function mark(q,right){const c=card(q.id);c.n++;if(right){c.b=Math.min(c.b+1,9)}else{c.b=0;c.w++}save();return c}
 function check(){
 const {q,num,sel}=R.cur;let right;
-if(num){const v=parseFloat(app.querySelector('#ni').value.replace(',','.'));right=Math.abs(v-q.a.n)<1e-9}
+if(num){const v=parseFloat($('#ni').value.replace(',','.'));right=Math.abs(v-q.a.n)<1e-9}
 else right=q.a.every((a,k)=>!!a[1]===sel.has(k));
-const c=card(q.id);c.n++;if(right){c.b=Math.min(c.b+1,9);R.ok++}else{c.b=0;c.w++;R.fp+=q.fp;if(q.fp===5)R.five++;R.wrong.push(q)}
-save();R.cur.done=true;
+const c=mark(q,right);if(right)R.ok++;else{R.fp+=q.fp;if(q.fp===5)R.five++;R.wrong.push(q)}
+R.cur.done=true;
 if(R.mode==='exam'){next();return}
 if(!right&&(R.re[q.id]||0)<2){R.re[q.id]=(R.re[q.id]||0)+1;R.list.splice(Math.min(R.i+4,R.list.length),0,q)}
-if(!num)app.querySelectorAll('.o').forEach(b=>{const k=+b.dataset.k,ok=q.a[k][1],on=sel.has(k);b.classList.remove('on');if(on)b.classList.add(ok?'good':'bad');else if(ok)b.classList.add('miss')});
-else app.querySelector('#ni').disabled=true;
+if(!num)$$('.o').forEach(b=>{const k=+b.dataset.k,ok=q.a[k][1],on=sel.has(k);b.classList.remove('on');if(on)b.classList.add(ok?'good':'bad');else if(ok)b.classList.add('miss')});
+else $('#ni').disabled=true;
 const st=Math.min(c.b,GOAL);
 const s=num?`Richtig ist: <b style="display:inline;font-size:inherit">${sol(q)}</b>. `:(right?'':'Die richtigen Antworten sind grün umrandet. ');
-app.querySelector('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Richtig – die sitzt jetzt!':`Richtig! (${st}/${GOAL})`):'Leider falsch.'}</b>${s}${esc(q.e||'')}${!right?' <br><small style="color:var(--mut)">Die Frage kommt gleich nochmal.</small>':''}</div>`;
-const g=app.querySelector('#go');g.textContent=R.i+1<R.list.length?'Weiter':'Auswerten';g.disabled=false;g.focus({preventScroll:true})}
+$('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Richtig – die sitzt jetzt!':`Richtig! (${st}/${GOAL})`):'Leider falsch.'}</b>${s}${q.e?esc(q.e):''}${!right?' <br><small style="color:var(--mut)">Die Frage kommt gleich nochmal.</small>':''}</div>`;
+const g=$('#go');g.textContent=R.i+1<R.list.length?'Weiter':'Auswerten';g.disabled=false}
 function next(){R.i++;R.i<R.list.length?ask():finish()}
 function finish(){
 const ex=R.mode==='exam',pass=R.fp<=10&&R.five<2;
 if(ex){S.ex.push({d:new Date().toLocaleDateString('de-DE'),fp:R.fp,ok:pass});S.ex=S.ex.slice(-20);save()}
-const uniq=[...new Set(R.wrong)];
-const wl=uniq.map(q=>`<div class="ex no"><b style="font-size:16px;color:var(--ink)">${esc(q.q)}</b><span style="color:var(--ok);font-weight:600">${sol(q)}</span><br><span style="color:var(--mut);font-size:15px">${esc(q.e||'')}</span></div>`).join('');
-const att=R.ok+R.wrong.length,list=R.list,mode=R.mode;
-app.innerHTML=`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">${ex?'Prüfung':'Lernrunde'}</span></div>
-<div class="res" style="background:${ex?(pass?'var(--ok)':'var(--red)'):'var(--blue)'}"><div class="big">${ex?(pass?'Bestanden!':'Nicht bestanden'):`${R.ok} von ${att} richtig`}</div>
-<p>${ex?`${R.fp} Fehlerpunkte${R.five>=2?' · zwei 5-Punkte-Fragen falsch':''}${R.i<list.length?` · ${list.length-R.i} Fragen nicht beantwortet`:''}`:`${Q.filter(sits).length} von ${N} Lücken geschlossen`}</p></div>
+const wl=[...new Set(R.wrong)].map(q=>`<div class="ex no"><b style="font-size:16px;color:var(--ink)">${esc(q.q)}</b><span style="color:var(--ok);font-weight:600">${sol(q)}</span></div>`).join('');
+const att=R.ok+R.wrong.length,list=R.list;
+app.innerHTML=head(ex?'Prüfung':'Lernrunde')+`<div class="res" style="background:${ex?(pass?'var(--ok)':'var(--red)'):'var(--blue)'}"><div class="big">${ex?(pass?'Bestanden!':'Nicht bestanden'):`${R.ok} von ${att} richtig`}</div>
+<p>${ex?`${R.fp} Fehlerpunkte${R.five>=2?' · zwei 5-Punkte-Fragen falsch':''}${R.i<list.length?` · ${list.length-R.i} nicht beantwortet`:''}`:`${Q.filter(sits).length} von ${N()} Lücken geschlossen`}</p></div>
 <div class="btns"><button class="b p" id="again">${ex?'Neue Prüfung':'Nächste Runde'}</button><button class="b" id="hm">Zur Übersicht</button></div>
 ${wl?`<h2>Das solltest du dir merken</h2><div class="wl">${wl}</div>`:''}`;
-app.querySelector('#again').onclick=()=>{if(ex)start('exam',shuf(Q).slice(0,30));else{const o=open();o.length?start('learn',pick(o,15)):home()}};
-app.querySelector('#hm').onclick=home;scrollTo(0,0)}
-document.addEventListener('keydown',e=>{if(!R||!app.querySelector('#go'))return;
-if(e.key==='Enter'){const g=app.querySelector('#go');if(!g.disabled){e.preventDefault();g.click()}}
-else if(/^[1-4]$/.test(e.key)&&document.activeElement?.id!=='ni'){const b=app.querySelectorAll('.o')[+e.key-1];if(b)toggle(b)}});
-home();
+$('#again').onclick=()=>{if(ex)start('exam',shuf(Q).slice(0,30));else{const o=open();o.length?start('learn',pick(o,15)):home()}};
+$('#hm').onclick=home;scrollTo(0,0)}
+// ---------- Karteikarten ----------
+let C=null;
+function startCards(list){if(!list.length)return;C={list,i:0,know:0};showCard()}
+function showCard(){
+const q=C.list[C.i];C.flip=false;
+const back=isNum(q)?`<ul><li>${sol(q)}</li></ul>`:`<ul>${q.a.map(a=>`<li class="${a[1]?'':'f'}">${esc(a[0])}</li>`).join('')}</ul>`;
+app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${C.i/C.list.length*100}%"></i></div><span class="chip">${C.i+1}/${C.list.length}</span></div>
+<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span></div>
+<div class="fc" id="fc">${pic(q)}<p class="qt">${esc(q.q)}</p>${isNum(q)?'':`<ul style="padding-left:20px;margin:0">${q.a.map(a=>`<li>${esc(a[0])}</li>`).join('')}</ul>`}
+<div class="sol" id="sol" hidden><b>Richtig ist:</b>${back}${q.e?`<p class="hint">${esc(q.e)}</p>`:''}</div><p class="tap" id="tap">Antippen zum Umdrehen</p></div>
+<div class="row2" id="kn" style="margin-top:14px" hidden><button class="b r" id="no" style="justify-content:center">Nicht gewusst</button><button class="b p" id="yes" style="justify-content:center;background:var(--ok);border-color:var(--ok)">Gewusst</button></div>`;
+$('#cl').onclick=home;
+$('#fc').onclick=()=>{if(C.flip)return;C.flip=true;$('#sol').hidden=false;$('#tap').hidden=true;$('#kn').hidden=false};
+$('#yes').onclick=()=>{mark(q,true);C.know++;nextCard()};
+$('#no').onclick=()=>{mark(q,false);if(!C.list.slice(C.i+1).includes(q))C.list.splice(Math.min(C.i+5,C.list.length),0,q);nextCard()};
+scrollTo(0,0)}
+function nextCard(){C.i++;if(C.i<C.list.length)return showCard();
+app.innerHTML=head('Karteikarten')+`<div class="res" style="background:var(--blue)"><div class="big">${C.know} gewusst</div><p>${Q.filter(sits).length} von ${N()} Lücken geschlossen</p></div>
+<div class="btns"><button class="b p" id="again">Weiter mit Karten</button><button class="b" id="hm">Zur Übersicht</button></div>`;
+$('#again').onclick=()=>{const o=open();startCards(pick(o.length?o:Q,30))};$('#hm').onclick=home;scrollTo(0,0)}
+// ---------- Fragenliste ----------
+function list(){
+app.innerHTML=head(N()+' Fragen')+`<div class="btns"><button class="b" id="bk">← Zurück</button></div><div class="tl">${Q.map((q,i)=>`<div class="li">${q.shot||q.img?`<img src="${q.img||q.shot}" alt="">`:'<span></span>'}<p>${esc(q.q)}</p><span style="display:flex;gap:6px"><button class="del" data-e="${i}" aria-label="Bearbeiten">✎</button><button class="del" data-d="${i}" aria-label="Löschen">🗑</button></span></div>`).join('')}</div>`;
+$('#bk').onclick=home;
+$$('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const q=Q[+b.dataset.d];Q.splice(+b.dataset.d,1);delete S.c[q.id];save();saveQ();list()}else{b.dataset.sure=1;b.textContent='Ja?';b.style.color='var(--red)'}});
+$$('[data-e]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.e];D={...q,a:isNum(q)?q.a:q.a.map(x=>x.slice()),edit:true,shot:q.shot};I={queue:[],i:0,added:0,dup:0,edit:true};review()});
+scrollTo(0,0)}
+// ---------- Backup ----------
+function exportBk(){
+const blob=new Blob([JSON.stringify({v:1,Q,S})],{type:'application/json'}),a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='theorie-turbo-backup-'+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.json';document.body.appendChild(a);a.click();a.remove()}
+bkIn.onchange=async()=>{const f=bkIn.files[0];bkIn.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.Q))throw 0;
+const have=new Set(Q.map(q=>q.id));for(const q of d.Q)if(!have.has(q.id))Q.push(q);if(d.S&&d.S.c)for(const k in d.S.c)if(!S.c[k])S.c[k]=d.S.c[k];save();await saveQ();home()}catch(e){app.insertAdjacentHTML('afterbegin','<div class="warn">Das Backup konnte nicht gelesen werden.</div>')}};
+// ---------- Screenshot-Import ----------
+let W=null,D=null,I=null;
+const norm=s=>s.toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
+const JUNK=/^(\d{1,2}[:.]\d{2}|frage\s*\d+|\d+\s*(von|\/)\s*\d+|prüfen|weiter|zurück|lösung|abgeben|abgabe|überspringen|markieren|nächste|vorherige|menü|antwort(en)?|grundstoff|zusatzstoff|klasse\s*b|fehlerpunkte?|\d+\s*punkte?|video\s*abspielen|bild|start|beenden|ok|fertig)$/i;
+const WORD2=new Set(['im','am','an','es','er','in','zu','um','ob','so','ab','da','du','ja','wo','je','ich','ein','bei','vor','mit','nur','auf','aus','bis','für','nie','gar','wer','wie','was','man','der','die','das','den','dem','des','sie','wir','ihr','und','oder','als','wenn','nach','von','zum','zur','nicht','kein','kurz','alle','sehr']);
+function cleanA(t){t=t.replace(/^[a-dA-D][).]\s+/,'');for(let k=0;k<2;k++){const m=t.match(/^(\S{1,3})\s+(?=\S)/);if(!m)break;const w=m[1],l=w.replace(/[^A-Za-zÄÖÜäöüß]/g,'').toLowerCase();if(w!==w.replace(/[^A-Za-zÄÖÜäöüß0-9,.]/g,'')||(!WORD2.has(l)&&!/^\d/.test(w)))t=t.slice(m[0].length);else break}return t.trim()}
+function guessTopic(t){t=t.toLowerCase();
+if(/vorfahrt|rechts vor links|kreuzung|einmündung|vorrang|abbieg|kreisverkehr|grünpfeil|ampel|lichtzeichen|polizeibeamt/.test(t))return 'vf';
+if(/zeichen|schild|markierung|richtzeichen/.test(t))return 'z';
+if(/alkohol|promille|probezeit|drogen|cannabis|medikament|müdigkeit|müde|aufbauseminar|fahreignung|punkte in flensburg/.test(t))return 'e';
+if(/umwelt|kraftstoff|verbrauch|lärm|abgas|energie|sprit|motor laufen/.test(t))return 'w';
+if(/kind|gefahr|nebel|glätte|glatteis|wild|fußgänger|radfahr|aquaplaning|regen|schnee|dunkelheit|ältere|bus mit warnblink|blenden/.test(t))return 'g';
+if(/reifen|bremse|beleuchtung|scheinwerfer|anhänger|öl|airbag|batterie|lenkung|profil|kühl|warndreieck|verbandkasten|ladung|sicherheitsgurt|kindersitz|abs|esp/.test(t))return 't';
+return 'v'}
+async function getWorker(){if(W)return W;if(!window.Tesseract)throw new Error('Texterkennung konnte nicht geladen werden. Bitte Internet prüfen.');
+W=await Tesseract.createWorker('deu',1,{logger:m=>{const el=document.getElementById('lp');if(el&&m.status)el.textContent=(m.status.startsWith('recogn')?'Lese Text':'Lade Texterkennung')+(m.progress?` · ${Math.round(m.progress*100)} %`:'')}});
+await W.setParameters({preserve_interword_spaces:'1'});return W}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u})}
+async function analyse(file){
+const im=await loadImg(file),sc=Math.min(1,1300/im.naturalWidth),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,w,h);
+const px=cx.getImageData(0,0,w,h).data;
+// Für die Texterkennung: Graustufen, dunkle Screenshots invertieren
+let lum=0;for(let i=0;i<px.length;i+=40)lum+=px[i]*.3+px[i+1]*.59+px[i+2]*.11;lum/=px.length/40;
+const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');const od=ox.createImageData(w,h);
+for(let i=0;i<px.length;i+=4){let v=px[i]*.3+px[i+1]*.59+px[i+2]*.11;if(lum<128)v=255-v;od.data[i]=od.data[i+1]=od.data[i+2]=v;od.data[i+3]=255}
+ox.putImageData(od,0,0);
+const wk=await getWorker();const {data}=await wk.recognize(oc,{},{text:true,blocks:true});
+let lines=[];for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[]){const t=l.text.replace(/\s+/g,' ').replace(/^[\s|\[\]()□○◯O0o☐✓✔✗×xX\-–—•*>«»]{1,3}\s+(?=\S{2})/,'').replace(/[|]/g,'').trim();if(t&&l.confidence>35)lines.push({t,y0:l.bbox.y0,y1:l.bbox.y1,x0:l.bbox.x0,x1:l.bbox.x1})}
+lines.sort((a,b)=>a.y0-b.y0);
+const all=lines.map(l=>l.t).join('\n');
+let nr=(all.match(/\b\d\.\d{1,2}\.\d{1,2}[-–]\d{3}(?:[-–][A-Z])?\b/)||[])[0]||'';
+let fp=+((all.match(/(\d)\s*(?:Fehler)?[- ]?Punkt/i)||[])[1]||0);if(!(fp>=2&&fp<=5))fp=3;
+lines=lines.filter(l=>l.y0>h*.06&&!JUNK.test(l.t.replace(/[.:!]$/,''))&&!/^\d\.\d{1,2}\.\d{1,2}/.test(l.t)&&!/(fehler)?punkte?$/i.test(l.t)&&l.t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g,'').length>=2);
+const lh=lines.length?lines.map(l=>l.y1-l.y0).sort((a,b)=>a-b)[lines.length>>1]:20;
+// Frage = bis zur ersten Zeile mit ? (oder :)
+let qi=lines.findIndex(l=>/\?\s*$|\?/.test(l.t));if(qi<0)qi=lines.findIndex(l=>/:\s*$/.test(l.t));if(qi<0)qi=0;
+const qLines=lines.slice(0,qi+1),rest=lines.slice(qi+1);
+// Frage beginnt nach der letzten großen Lücke vor dem ?
+let qs=0;for(let i=qLines.length-1;i>0;i--)if(qLines[i].y0-qLines[i-1].y1>lh*1.6){qs=i;break}
+const qText=qLines.slice(qs).map(l=>l.t).join(' ').replace(/\s+/g,' ').trim();
+const qBottom=qLines.length?qLines[qLines.length-1].y1:0;
+// Antworten: neue Antwort bei größerer Lücke
+const groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75&&Math.abs(l.x0-g.x0)<lh*3){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
+// Bild zwischen Frage und erster Antwort?
+let img='';const firstA=groups[0]?groups[0].y0:0;
+if(groups.length&&firstA-qBottom>h*.12){const y0=qBottom+lh*.4,y1=firstA-lh*.4;img=crop(cv,0,y0,w,y1-y0)}
+// richtige Antworten über Farbe (grün) erkennen
+const green=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0);for(let y=a;y<b;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2];tot++;if(gg>90&&gg>r*1.35&&gg>bb*1.15)g++}return tot?g/tot:0};
+let ans=groups.slice(0,6).map(g=>{const gr=green(g.y0-lh*.6,g.y1+lh*.6);return{t:cleanA(g.t),gr}});
+const mx=Math.max(0,...ans.map(a=>a.gr)),found=mx>.004;
+// Zahlenfrage?
+let num=null;const numA=ans.find(a=>/^[\d.,]+\s*(m|km\/h|km|jahre?|promille|‰|mm|cm|%|t|kg|sekunden|s|minuten|monate)\b\.?$/i.test(a.t));
+if(numA&&ans.length<=2){const m=numA.t.match(/^([\d.,]+)\s*(.+)$/);num={n:parseFloat(m[1].replace(',','.')),u:m[2].replace(/\.$/,'')}}
+const shot=crop(cv,0,0,w,h,640);
+return{q:qText,nr,fp,t:guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*.3)?1:0])}}
+function crop(cv,x,y,w,h,maxW=900){const s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;I={queue:fs,i:0,added:0,dup:0};nextShot()};
+async function nextShot(){
+if(I.i>=I.queue.length){app.innerHTML=head('Import fertig')+`<div class="res" style="background:var(--ok)"><div class="big">+${I.added} Fragen</div><p>${I.dup?`${I.dup} doppelte übersprungen · `:''}jetzt ${N()} Fragen drin</p></div>
+<div class="btns"><button class="b p" id="go1">Gleich lernen</button><button class="b y" id="more">Mehr Screenshots</button><button class="b" id="hm">Zur Übersicht</button></div>`;
+$('#go1').onclick=()=>{const o=open();o.length?start('learn',pick(o,15)):home()};$('#more').onclick=()=>fileIn.click();$('#hm').onclick=home;return}
+app.innerHTML=head(`Screenshot ${I.i+1} von ${I.queue.length}`)+`<div class="load"><div class="spin"></div><b>Lese Screenshot …</b><p class="note" id="lp">Beim ersten Mal wird die Texterkennung geladen (ca. 2 MB).</p></div>`;
+try{D=await analyse(I.queue[I.i]);review()}
+catch(e){app.innerHTML=head('Fehler')+`<div class="warn">${esc(e.message||'Der Screenshot konnte nicht gelesen werden.')}</div><div class="btns"><button class="b p" id="sk">Weiter</button></div>`;$('#sk').onclick=()=>{I.i++;nextShot()}}}
+function review(){
+const num=!!D.num||isNum(D);if(isNum(D)&&!D.num)D.num=D.a;
+const dup=!D.edit&&Q.some(q=>norm(q.q)===norm(D.q));
+app.innerHTML=head(D.edit?'Frage bearbeiten':`Screenshot ${I.i+1} von ${I.queue.length}`)+`
+${D.edit?'':D.found||num?'':'<div class="warn">Lösung nicht erkannt – tippe auf ✓ bei den richtigen Antworten.</div>'}
+${dup?'<div class="warn">Diese Frage hast du schon drin.</div>':''}
+${D.shot?`<img class="shot" id="sh" src="${D.shot}" alt="Dein Screenshot">`:''}
+<label class="l" for="fq">Frage</label><textarea id="fq">${esc(D.q)}</textarea>
+${num?`<label class="l">Lösung (Zahl + Einheit)</label><div class="split"><input class="in" id="fn" inputmode="decimal" value="${esc(String(D.num.n).replace('.',','))}"><input class="in" id="fu" value="${esc(D.num.u)}"></div>`:
+`<label class="l">Antworten <span style="font-weight:400;color:var(--mut)">– ✓ = richtig</span></label><div id="al">${D.a.map((a,k)=>`<div class="ans"><button class="ck ${a[1]?'on':''}" data-c="${k}" aria-label="richtig">✓</button><textarea data-a="${k}">${esc(a[0])}</textarea><button class="del" data-x="${k}" aria-label="Antwort löschen">×</button></div>`).join('')}</div>
+<button class="lnk" id="aa">+ Antwort hinzufügen</button>`}
+<div class="split"><div><label class="l" for="ff">Fehlerpunkte</label><select id="ff">${[2,3,4,5].map(n=>`<option ${n===D.fp?'selected':''}>${n}</option>`).join('')}</select></div>
+<div><label class="l" for="ft">Thema</label><select id="ft">${Object.keys(T).map(k=>`<option value="${k}" ${k===D.t?'selected':''}>${T[k]}</option>`).join('')}</select></div></div>
+${D.img?`<label class="l">Bild zur Frage</label><img class="pic" src="${D.img}" alt=""><button class="lnk" id="ri">Bild entfernen</button>`:''}
+<button class="lnk" id="tn">${num?'Ist keine Zahlenfrage':'Ist eine Zahlenfrage'}</button>
+<div class="btns" style="margin-top:8px"><button class="b p" id="sv" style="justify-content:center">${D.edit?'Speichern':'Passt – speichern'}</button>${D.edit?'<button class="b" id="sk" style="justify-content:center">Abbrechen</button>':`<button class="b" id="sk" style="justify-content:center">Überspringen</button>`}</div>`;
+const sync=()=>{D.q=$('#fq').value;D.fp=+$('#ff').value;D.t=$('#ft').value;if($('#fn'))D.num={n:parseFloat($('#fn').value.replace(',','.')),u:$('#fu').value.trim()};else $$('[data-a]').forEach(t=>D.a[+t.dataset.a][0]=t.value)};
+if($('#sh'))$('#sh').onclick=()=>$('#sh').classList.toggle('full');
+$$('[data-c]').forEach(b=>b.onclick=()=>{sync();const k=+b.dataset.c;D.a[k][1]=D.a[k][1]?0:1;b.classList.toggle('on')});
+$$('[data-x]').forEach(b=>b.onclick=()=>{sync();D.a.splice(+b.dataset.x,1);review()});
+if($('#aa'))$('#aa').onclick=()=>{sync();D.a.push(['',0]);review()};
+if($('#ri'))$('#ri').onclick=()=>{sync();D.img='';review()};
+$('#tn').onclick=()=>{sync();if(num){D.a=D.a&&Array.isArray(D.a)?D.a:[[String(D.num.n).replace('.',',')+' '+D.num.u,1]];D.num=null}else{const m=(D.a&&D.a[0]?D.a[0][0]:'').match(/([\d.,]+)\s*(.*)/);D.num={n:m?parseFloat(m[1].replace(',','.')):0,u:m?m[2]:'m'}}review()};
+$('#sk').onclick=()=>{if(D.edit)return list();I.i++;nextShot()};
+$('#sv').onclick=async()=>{sync();
+const a=D.num?{n:D.num.n,u:D.num.u}:D.a.filter(x=>x[0].trim()).map(x=>[x[0].trim(),x[1]?1:0]);
+if(!D.q.trim())return warn('Die Frage ist leer.');
+if(D.num&&isNaN(a.n))return warn('Bitte eine Zahl als Lösung eintragen.');
+if(!D.num&&a.length<2)return warn('Es braucht mindestens zwei Antworten.');
+if(!D.num&&!a.some(x=>x[1]))return warn('Tippe bei mindestens einer Antwort auf ✓.');
+const q={id:D.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),nr:D.nr||'',t:D.t,fp:D.fp,q:D.q.trim(),a,e:D.e||'',img:D.img||'',shot:D.shot||''};
+if(D.edit){const i=Q.findIndex(x=>x.id===q.id);if(i>=0)Q[i]=q;await saveQ();return list()}
+if(dup)I.dup++;else{Q.push(q);I.added++;await saveQ()}
+I.i++;nextShot()};
+scrollTo(0,0)}
+function warn(m){const w=document.createElement('div');w.className='warn';w.textContent=m;$('#sv').parentNode.before(w)}
+// ---------- Start ----------
+idb('readonly',st=>st.get('qs')).then(v=>{Q=Array.isArray(v)?v:[];home()}).catch(()=>{Q=[];home()});
 }
 </script>
 </body>
