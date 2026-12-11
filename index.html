@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Theorie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b3036">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Theorie Turbo</title>
+<meta name="claude:search" content="Lern-App für die Führerschein-Theorie Klasse B, die nur die Fragen enthält, die man noch nicht kann. Man lernt in Runden, schwächste Fragen zuerst, bis jede Frage dreimal hintereinander sitzt, und kann eine Prüfung mit Fehlerpunkten simulieren. Asphalt-Look mit Fahrbahnmarkierung und einem Auto, das Richtung Ziel fährt. Ähnlich wie eine Karteikarten- oder Fahrschul-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp, motivierend, wie ein guter Fahrlehrer
+   IDEA: die Straße – Asphalt, Fahrbahnmarkierung, Verkehrsschilder
+   PICTURE: eine Straße, auf der dein Auto Richtung Ziel fährt = alle Lücken geschlossen
+   COLOUR/TYPE: Asphalt, Markierungsgelb, Schilderblau/-rot; Barlow (DIN-artig)
+   LAYOUT: eine Spalte, Daumen-freundlich, große Knöpfe */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ec,#16191c);--card:light-dark(#fff,#21262b);--ink:light-dark(#15181b,#eef0f2);--mut:light-dark(#5d646b,#9aa3ab);
+--line:light-dark(#dcdad2,#323940);--blue:#0a5fb4;--red:#d7261e;--yel:#f5c400;--ok:#1d8a4a;--asph:#2b3036}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:680px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{font:700 22px "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:center}
+.brand i{display:inline-block;width:22px;height:22px;background:var(--yel);transform:rotate(45deg);border:3px solid #fff;outline:1px solid var(--line);border-radius:2px}
+.chip{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.hero{background:var(--asph);color:#fff;border-radius:18px;overflow:hidden;margin-bottom:16px}
+.hero .txt{padding:20px 20px 6px}
+.hero .big{font-size:clamp(48px,14vw,72px)}
+.hero p{margin:4px 0 0;color:#c9d0d6}
+.road{display:block;width:100%;height:110px}
+.btns{display:grid;gap:10px;margin-bottom:22px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.b{min-height:56px;border-radius:14px;padding:12px 18px;font-weight:600;font-size:17px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line)}
+.b small{font-weight:400;color:var(--mut);font-size:14px}
+.b.p{background:var(--blue);color:#fff;border-color:var(--blue)}.b.p small{color:#cfe2f7}
+.b.r{background:var(--red);color:#fff;border-color:var(--red)}.b.r small{color:#ffd9d6}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h2{font-size:26px;margin:26px 0 10px}
+.tl{display:grid;gap:8px}
+.t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.t b{font-weight:600}.t span{color:var(--mut);font-size:14px;white-space:nowrap}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.rule{background:var(--card);border-left:5px solid var(--yel);padding:12px 14px;border-radius:10px;font-size:15px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.empty b{font:700 24px "Barlow Condensed",sans-serif;display:block;margin-bottom:6px}
+.empty ol{margin:8px 0 0;padding-left:22px}.empty li{margin:4px 0}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;flex:none}
+.prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.fp{background:var(--yel);color:#111;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.qt{font-size:21px;font-weight:600;line-height:1.35;margin:0 0 14px}
+.pic{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:0 0 14px;background:var(--card)}
+.opts{display:grid;gap:10px}
+.o{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:56px;font-size:17px}
+.o .bx{flex:none;width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;margin-top:1px;display:grid;place-items:center;font-size:15px;color:#fff}
+.o.on{border-color:var(--blue)}.o.on .bx{background:var(--blue);border-color:var(--blue)}.o.on .bx::after{content:"✓"}
+.o.good{border-color:var(--ok);background:light-dark(#e9f6ee,#173324)}
+.o.bad{border-color:var(--red);background:light-dark(#fdeceb,#3a1c1a)}
+.o.miss{border-color:var(--ok);border-style:dashed}
+.num{display:flex;gap:10px;align-items:center}
+.num input{font:600 22px Barlow,sans-serif;width:160px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.num span{font-size:18px;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ex{margin-top:16px;border-radius:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
+.ex b{display:block;font-size:18px;margin-bottom:4px}
+.ex.ok b{color:var(--ok)}.ex.no b{color:var(--red)}
+.go{position:sticky;bottom:12px;margin-top:18px;width:100%;min-height:58px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:18px;box-shadow:0 6px 18px #0003}
+.go:disabled{opacity:.5}
+.res{text-align:center;padding:26px 18px;border-radius:18px;color:#fff;margin-bottom:16px}
+.res .big{font-size:clamp(40px,12vw,60px)}.res p{margin:6px 0 0;opacity:.9}
+.wl{display:grid;gap:10px}.wl .ex{margin:0}
+.conf{display:none;gap:8px;margin-top:8px}.conf.show{display:flex}
+.lnk{background:none;color:var(--mut);text-decoration:underline;padding:10px 0;font-size:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p>Lade …</p></div>
+<script>
+{
+// Themen wie im amtlichen Fragenkatalog (grob)
+const T={g:'Gefahrenlehre',v:'Verhalten im Verkehr',vf:'Vorfahrt & Vorrang',z:'Verkehrszeichen',w:'Umweltschutz',t:'Technik & Betrieb',e:'Eignung, Alkohol & Probezeit'};
+// Deine Lücken-Fragen aus den Screenshots.
+// {id:'eindeutige Nummer', nr:'amtliche Nr.', t:Thema, fp:Fehlerpunkte, q:'Frage', a:[[Text,richtig]] oder {n:Zahl,u:Einheit}, e:'Erklärung', img:'bilder/x.jpg'}
+const Q=[
+];
+const N=Q.length,KEY='theorie-turbo-luecken-v1',GOAL=3,app=document.getElementById('app');
+let S={c:{},ex:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const card=id=>S.c[id]||(S.c[id]={b:0,n:0,w:0});
+const sits=q=>(S.c[q.id]?.b||0)>=GOAL;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ready(){if(!N)return 0;let s=0;for(const q of Q)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*N)*100)}
+const open=()=>Q.filter(q=>!sits(q));
+function pick(list,n){return list.map(q=>{const c=S.c[q.id]||{b:0,n:0,w:0};return[q,c.b*10-(c.n?0:3)-c.w*2+Math.random()*6]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
+function road(p){const x=30+p/100*520;
+return `<svg class="road" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
+<rect width="600" height="110" fill="#2b3036"/><rect y="14" width="600" height="4" fill="#e9ecef"/><rect y="92" width="600" height="4" fill="#e9ecef"/>
+${Array.from({length:15},(_,i)=>`<rect x="${i*42}" y="53" width="22" height="4" fill="${i*42<x?'#f5c400':'#6c757d'}"/>`).join('')}
+<rect x="566" y="14" width="10" height="82" fill="url(#ck)"/><defs><pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><rect x="5" y="5" width="5" height="5" fill="#fff"/></pattern></defs>
+<g transform="translate(${x-30},26)"><rect x="2" y="30" width="56" height="6" rx="3" fill="#0006"/><rect x="0" y="4" width="58" height="26" rx="8" fill="#0a5fb4"/><rect x="10" y="0" width="30" height="14" rx="5" fill="#0a5fb4"/><rect x="14" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="27" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="52" y="10" width="6" height="6" rx="2" fill="#f5c400"/><circle cx="14" cy="30" r="6" fill="#111"/><circle cx="44" cy="30" r="6" fill="#111"/></g></svg>`}
+function home(){
+R=null;
+const r=ready(),done=Q.filter(sits).length,op=open().length;
+const head=`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">Klasse B · meine Lücken</span></div>`;
+if(!N){app.innerHTML=head+`<section class="hero"><div class="txt"><div class="big">0 Fragen</div><p>Hier landen nur die Fragen, die du noch nicht kannst.</p></div>${road(0)}</section>
+<div class="empty"><b>So funktioniert's</b>
+<ol><li>Geh in der App deiner Fahrschule alle Fragen durch.</li><li>Jede Frage, die du nicht weißt: Screenshot machen – am besten, nachdem du auf „Prüfen“ getippt hast, damit die richtige Lösung zu sehen ist.</li><li>Schick Claude die Screenshots, gern 10–20 auf einmal.</li><li>Claude baut sie hier ein – mit Erklärung, warum die Antwort stimmt.</li></ol></div>
+<p class="note">Dein Fortschritt wird in diesem Browser gespeichert und bleibt erhalten, wenn neue Fragen dazukommen.</p>`;return}
+const used=Object.keys(T).filter(k=>Q.some(q=>q.t===k));
+const tops=used.map(k=>{const l=Q.filter(q=>q.t===k),ok=l.filter(sits).length;return `<button class="t" data-t="${k}"><b>${T[k]}</b><span>${ok}/${l.length} sitzen</span><div class="bar"><i style="width:${ok/l.length*100}%"></i></div></button>`}).join('');
+const ex=S.ex.slice(-5).reverse().map(e=>`<div class="t" style="cursor:default"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} Fehlerpunkte · ${esc(e.d)}</span></div>`).join('');
+app.innerHTML=head+`<section class="hero"><div class="txt"><div class="big">${r} %</div><p>${done} von ${N} Lücken geschlossen${op?` · noch ${op} offen`:' · alles sitzt!'}</p></div>${road(r)}</section>
+<div class="btns">
+<button class="b p" id="learn" ${op?'':'disabled'}>Lücken lernen<small>${Math.min(15,op)} Fragen, schwächste zuerst</small></button>
+<button class="b" id="all">Alle wiederholen<small>auch die, die schon sitzen</small></button>
+<button class="b r" id="exam">Prüfung simulieren<small>${Math.min(30,N)} Fragen mit Fehlerpunkten</small></button>
+</div>
+<div class="rule"><b>Wann sitzt eine Frage?</b> Wenn du sie ${GOAL}× hintereinander richtig hast. Eine falsche Antwort setzt sie auf 0 zurück. In der echten Prüfung: höchstens 10 Fehlerpunkte, und nicht zwei 5-Punkte-Fragen falsch.</div>
+${used.length>1?`<h2>Themen</h2><div class="tl">${tops}</div>`:''}
+${ex?`<h2>Letzte Prüfungen</h2><div class="tl">${ex}</div>`:''}
+<p class="note">Neue Fragen? Einfach weitere Screenshots an Claude schicken – sie kommen hier dazu, dein Fortschritt bleibt.</p>
+<button class="lnk" id="rs">Fortschritt zurücksetzen</button>
+<div class="conf" id="cf"><button class="b r" id="rsy" style="min-height:44px">Ja, alles löschen</button><button class="b" id="rsn" style="min-height:44px">Abbrechen</button></div>`;
+const $=s=>app.querySelector(s);
+$('#learn').onclick=()=>start('learn',pick(open(),15));
+$('#all').onclick=()=>start('learn',pick(Q,20));
+$('#exam').onclick=()=>start('exam',shuf(Q).slice(0,30));
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,l=Q.filter(q=>q.t===k),o=l.filter(q=>!sits(q));start('learn',pick(o.length?o:l,15))});
+$('#rs').onclick=()=>$('#cf').classList.add('show');
+$('#rsn').onclick=()=>$('#cf').classList.remove('show');
+$('#rsy').onclick=()=>{S={c:{},ex:[]};save();home()};
+scrollTo(0,0)}
+let R=null;
+function start(mode,list){if(!list.length)return;R={mode,list,i:0,ok:0,fp:0,five:0,wrong:[],re:{}};ask()}
+function ask(){
+const q=R.list[R.i],num=!Array.isArray(q.a);
+R.cur={q,num,sel:new Set(),done:false,order:num?[]:shuf(q.a.map((_,k)=>k))};
+app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${R.i/R.list.length*100}%"></i></div><span class="chip">${R.i+1}/${R.list.length}</span></div>
+<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${q.nr?`<span class="chip">Nr. ${esc(q.nr)}</span>`:''}${R.mode==='exam'?'<span class="chip">Prüfung</span>':''}</div>
+${q.img?`<img class="pic" src="${esc(q.img)}" alt="Bild zur Frage">`:''}<p class="qt">${esc(q.q)}</p>
+${num?`<div class="num"><input id="ni" inputmode="decimal" autocomplete="off" placeholder="Zahl"><span>${esc(q.a.u)}</span></div>`:`<div class="opts">${R.cur.order.map(k=>`<button class="o" data-k="${k}"><span class="bx"></span><span>${esc(q.a[k][0])}</span></button>`).join('')}</div><p class="hint">Eine oder mehrere Antworten können richtig sein.</p>`}
+<div id="fb"></div><button class="go" id="go" disabled>Prüfen</button>`;
+app.querySelector('#cl').onclick=()=>{R.mode==='exam'&&R.i>0?finish():home()};
+app.querySelectorAll('.o').forEach(b=>b.onclick=()=>toggle(b));
+const ni=app.querySelector('#ni');if(ni){ni.focus({preventScroll:true});ni.oninput=()=>app.querySelector('#go').disabled=!ni.value.trim()}
+app.querySelector('#go').onclick=()=>R.cur.done?next():check();
+scrollTo(0,0)}
+function toggle(b){if(R.cur.done)return;const k=+b.dataset.k;R.cur.sel.has(k)?R.cur.sel.delete(k):R.cur.sel.add(k);b.classList.toggle('on');app.querySelector('#go').disabled=!R.cur.sel.size}
+const sol=q=>Array.isArray(q.a)?q.a.filter(x=>x[1]).map(x=>esc(x[0])).join(' · '):String(q.a.n).replace('.',',')+' '+esc(q.a.u);
+function check(){
+const {q,num,sel}=R.cur;let right;
+if(num){const v=parseFloat(app.querySelector('#ni').value.replace(',','.'));right=Math.abs(v-q.a.n)<1e-9}
+else right=q.a.every((a,k)=>!!a[1]===sel.has(k));
+const c=card(q.id);c.n++;if(right){c.b=Math.min(c.b+1,9);R.ok++}else{c.b=0;c.w++;R.fp+=q.fp;if(q.fp===5)R.five++;R.wrong.push(q)}
+save();R.cur.done=true;
+if(R.mode==='exam'){next();return}
+if(!right&&(R.re[q.id]||0)<2){R.re[q.id]=(R.re[q.id]||0)+1;R.list.splice(Math.min(R.i+4,R.list.length),0,q)}
+if(!num)app.querySelectorAll('.o').forEach(b=>{const k=+b.dataset.k,ok=q.a[k][1],on=sel.has(k);b.classList.remove('on');if(on)b.classList.add(ok?'good':'bad');else if(ok)b.classList.add('miss')});
+else app.querySelector('#ni').disabled=true;
+const st=Math.min(c.b,GOAL);
+const s=num?`Richtig ist: <b style="display:inline;font-size:inherit">${sol(q)}</b>. `:(right?'':'Die richtigen Antworten sind grün umrandet. ');
+app.querySelector('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Richtig – die sitzt jetzt!':`Richtig! (${st}/${GOAL})`):'Leider falsch.'}</b>${s}${esc(q.e||'')}${!right?' <br><small style="color:var(--mut)">Die Frage kommt gleich nochmal.</small>':''}</div>`;
+const g=app.querySelector('#go');g.textContent=R.i+1<R.list.length?'Weiter':'Auswerten';g.disabled=false;g.focus({preventScroll:true})}
+function next(){R.i++;R.i<R.list.length?ask():finish()}
+function finish(){
+const ex=R.mode==='exam',pass=R.fp<=10&&R.five<2;
+if(ex){S.ex.push({d:new Date().toLocaleDateString('de-DE'),fp:R.fp,ok:pass});S.ex=S.ex.slice(-20);save()}
+const uniq=[...new Set(R.wrong)];
+const wl=uniq.map(q=>`<div class="ex no"><b style="font-size:16px;color:var(--ink)">${esc(q.q)}</b><span style="color:var(--ok);font-weight:600">${sol(q)}</span><br><span style="color:var(--mut);font-size:15px">${esc(q.e||'')}</span></div>`).join('');
+const att=R.ok+R.wrong.length,list=R.list,mode=R.mode;
+app.innerHTML=`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">${ex?'Prüfung':'Lernrunde'}</span></div>
+<div class="res" style="background:${ex?(pass?'var(--ok)':'var(--red)'):'var(--blue)'}"><div class="big">${ex?(pass?'Bestanden!':'Nicht bestanden'):`${R.ok} von ${att} richtig`}</div>
+<p>${ex?`${R.fp} Fehlerpunkte${R.five>=2?' · zwei 5-Punkte-Fragen falsch':''}${R.i<list.length?` · ${list.length-R.i} Fragen nicht beantwortet`:''}`:`${Q.filter(sits).length} von ${N} Lücken geschlossen`}</p></div>
+<div class="btns"><button class="b p" id="again">${ex?'Neue Prüfung':'Nächste Runde'}</button><button class="b" id="hm">Zur Übersicht</button></div>
+${wl?`<h2>Das solltest du dir merken</h2><div class="wl">${wl}</div>`:''}`;
+app.querySelector('#again').onclick=()=>{if(ex)start('exam',shuf(Q).slice(0,30));else{const o=open();o.length?start('learn',pick(o,15)):home()}};
+app.querySelector('#hm').onclick=home;scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(!R||!app.querySelector('#go'))return;
+if(e.key==='Enter'){const g=app.querySelector('#go');if(!g.disabled){e.preventDefault();g.click()}}
+else if(/^[1-4]$/.test(e.key)&&document.activeElement?.id!=='ni'){const b=app.querySelectorAll('.o')[+e.key-1];if(b)toggle(b)}});
+home();
+}
+</script>
+</body>
+</html>
