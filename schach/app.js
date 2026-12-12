@@ -310,9 +310,9 @@ async function viewMistakes() {
    SPIELEN gegen Stockfish
    ========================================================= */
 const LEVELS = [
-  { name: 'Anfänger', elo: 400, rand: .4, depth: 1, mpv: 5, T: 200 },
-  { name: 'Einsteiger', elo: 700, rand: .15, depth: 2, mpv: 4, T: 90 },
-  { name: 'Hobbyspieler', elo: 1000, rand: .05, depth: 5, mpv: 3, T: 45 },
+  { name: 'Anfänger', elo: 500, rand: .12, depth: 3, mpv: 5, T: 110 },
+  { name: 'Einsteiger', elo: 800, rand: .03, depth: 5, mpv: 4, T: 55 },
+  { name: 'Hobbyspieler', elo: 1100, rand: 0, depth: 8, mpv: 3, T: 25 },
   { name: 'Clubspieler', elo: 1350, uci: 1350 },
   { name: 'Starker Clubspieler', elo: 1550, uci: 1550 },
   { name: 'Turnierspieler', elo: 1750, uci: 1750 },
@@ -338,14 +338,18 @@ const CLS = [
 function classify(loss, isBest) { for (const c of CLS) if (loss >= c[0]) return { name: c[1], sym: c[2], k: c[3] }; return isBest ? { name: 'Bester Zug', sym: '!', k: 'best' } : { name: 'Guter Zug', sym: '', k: 'good' }; }
 
 let G = null;
+// Automatischer Gegner: immer etwas stärker als du (Partie-Elo + 150)
+const autoLevel = () => { const t = S.gr + 150; const i = LEVELS.findIndex(L => L.elo >= t); return i < 0 ? LEVELS.length - 1 : i; };
 function viewPlay() {
   if (G && !G.over) return gameUI();
   const lv = S.set.level;
   main.innerHTML = `<div class="topbar"><h1>Spielen</h1></div>
   <section class="card">
     <h2>Gegner</h2>
+    <div class="seg" id="modeS"><button data-v="auto" class="${S.set.auto !== false ? 'on' : ''}">🔥 Fordernd (automatisch)</button><button data-v="man" class="${S.set.auto === false ? 'on' : ''}">Selbst wählen</button></div>
     <div class="lvl"><div class="lvl-n" id="lvN"></div><div class="lvl-e" id="lvE"></div></div>
     <input type="range" min="0" max="${LEVELS.length - 1}" value="${lv}" id="lvR" class="range">
+    <p class="mut sm" id="autoTx"></p>
     <h2 class="mt">Deine Farbe</h2>
     <div class="seg" id="colS">${[['w', '♔ Weiß'], ['r', '🎲 Zufall'], ['b', '♚ Schwarz']].map(([v, t]) => `<button data-v="${v}" class="${S.set.color === v ? 'on' : ''}">${t}</button>`).join('')}</div>
     <label class="row mt"><span><b>Coach-Modus</b><br><span class="mut sm">Bewertet jeden deiner Züge und warnt vor Patzern</span></span><input type="checkbox" id="coT" ${S.set.coach ? 'checked' : ''}></label>
@@ -354,11 +358,17 @@ function viewPlay() {
   <section class="card"><div class="card-h"><h2>Letzte Partien</h2></div>
    ${S.games.length ? S.games.slice(0, 8).map((g, i) => `<button class="gl" data-i="${i}"><span class="res r-${g.res}">${g.res === 'w' ? 'Sieg' : g.res === 'l' ? 'Niederlage' : 'Remis'}</span><span>vs ${esc(LEVELS[g.lv].name)} (${LEVELS[g.lv].elo})</span><span class="mut sm">${g.date}</span></button>`).join('') : '<p class="mut">Noch keine Partien.</p>'}
   </section>`;
-  const upd = () => { const L = LEVELS[+$('#lvR').value]; $('#lvN').textContent = L.name; $('#lvE').textContent = '≈ ' + L.elo + ' Elo'; };
+  const upd = () => {
+    const auto = S.set.auto !== false; if (auto) $('#lvR').value = autoLevel();
+    const L = LEVELS[+$('#lvR').value]; $('#lvN').textContent = L.name; $('#lvE').textContent = '≈ ' + L.elo + ' Elo';
+    $('#lvR').style.display = auto ? 'none' : '';
+    $('#autoTx').textContent = auto ? `Dein Gegner spielt immer etwas stärker als du (deine Partie-Elo: ${S.gr}). Gewinnst du, wird er härter.` : '';
+  };
   upd(); $('#lvR').oninput = upd;
+  $('#modeS').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.set.auto = b.dataset.v === 'auto'; save(); $('#modeS').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); upd(); };
   $('#colS').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.set.color = b.dataset.v; save(); $('#colS').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
   $('#coT').onchange = e => { S.set.coach = e.target.checked; save(); };
-  main.querySelectorAll('.gl').forEach(b => b.onclick = () => { const g = S.games[+b.dataset.i]; go('review', { moves: g.moves, user: g.color }); });
+  main.querySelectorAll('.gl').forEach(b => b.onclick = () => { const g = S.games[+b.dataset.i]; go('review', { moves: g.moves, user: g.color, res: g.res }); });
   $('#startB').onclick = () => {
     S.set.level = +$('#lvR').value; save();
     const color = S.set.color === 'r' ? (Math.random() < .5 ? 'w' : 'b') : S.set.color;
@@ -462,18 +472,18 @@ function endGame(res, why) {
   const ov = document.createElement('div'); ov.className = 'modal';
   ov.innerHTML = `<div class="modal-c"><div class="big">${res === 'w' ? '🏆' : res === 'd' ? '🤝' : '💀'}</div><h2>${res === 'w' ? 'Gewonnen!' : res === 'd' ? 'Remis' : 'Verloren'}</h2><p class="mut">${why}</p>
    <div class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : ''}${delta} Partie-Elo → ${S.gr}</div>
-   ${res === 'w' && G.lv < LEVELS.length - 1 ? `<p>Bereit für <b>${LEVELS[G.lv + 1].name}</b>?</p>` : ''}
-   <button class="b1" id="revB">🔍 Partie analysieren</button><button class="b2" id="newB">Neue Partie</button></div>`;
+   <p class="mut sm">Im Bericht siehst du, was gut war und was du besser machen kannst.</p>
+   <button class="b1" id="revB">🔍 Coach-Bericht ansehen</button><button class="b2" id="newB">Neue Partie</button></div>`;
   document.body.appendChild(ov);
-  $('#revB').onclick = () => { ov.remove(); go('review', { moves, user: G.user }); };
-  $('#newB').onclick = () => { ov.remove(); if (res === 'w' && G.lv < LEVELS.length - 1) { S.set.level = G.lv + 1; save(); } G = null; go('play'); };
+  $('#revB').onclick = () => { ov.remove(); go('review', { moves, user: G.user, res }); };
+  $('#newB').onclick = () => { ov.remove(); if (res === 'w' && G.lv < LEVELS.length - 1 && S.set.auto === false) { S.set.level = G.lv + 1; save(); } G = null; go('play'); };
 }
 
 /* =========================================================
    PARTIE-REVIEW
    ========================================================= */
 async function viewReview(arg) {
-  const { moves, user } = arg; const c = new Chess(); const pos = [c.fen()]; const vm = [];
+  const { moves, user, res } = arg; const c = new Chess(); const pos = [c.fen()]; const vm = [];
   for (const s of moves) { const m = c.move(s); vm.push(m); pos.push(c.fen()); }
   main.innerHTML = `<div class="topbar"><h1>Analyse</h1></div><section class="card center"><h2>Stockfish analysiert…</h2><div class="bar big"><i id="prg" style="width:0%"></i></div><p class="mut" id="prgT">0/${pos.length}</p></section>`;
   let alive = true; cleanup = () => { alive = false; };
@@ -482,16 +492,20 @@ async function viewReview(arg) {
     const ch = new Chess(pos[i]);
     if (ch.isCheckmate()) ev.push({ cp: -10000, best: null, mate: 0 });
     else if (ch.isGameOver()) ev.push({ cp: 0, best: null });
-    else { const r = await coach().analyze(pos[i], { depth: 11 }); if (!alive) return; ev.push({ cp: toCp(r.lines[0]), best: r.best, mate: r.lines[0] && r.lines[0].mate }); }
+    else { const r = await coach().analyze(pos[i], { depth: 12 }); if (!alive) return; ev.push({ cp: toCp(r.lines[0]), best: r.best, mate: r.lines[0] && r.lines[0].mate }); }
     $('#prg').style.width = Math.round((i + 1) / pos.length * 100) + '%'; $('#prgT').textContent = `${i + 1}/${pos.length}`;
   }
   // Bewertung je Zug
   const info = vm.map((m, i) => {
     const wpB = winPct(ev[i].cp), wpA = 100 - winPct(ev[i + 1].cp); const loss = Math.max(0, wpB - wpA);
     const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
-    return { m, loss, acc, cls: classify(loss, uciOf(m) === ev[i].best), best: ev[i].best, fen: pos[i], wpB };
+    const cpLoss = Math.max(0, clampCp(ev[i].cp) - clampCp(-ev[i + 1].cp));
+    let cls = classify(loss, uciOf(m) === ev[i].best);
+    if (cpLoss >= 280 && (cls.k === 'good' || cls.k === 'best' || cls.k === 'inacc')) cls = { name: 'Fehler', sym: '?', k: 'mistake' };
+    const acc2 = Math.min(acc, Math.max(0, 100 - cpLoss / 6));
+    return { m, loss, acc, acc2, cpLoss, cls, best: ev[i].best, fen: pos[i], wpB };
   });
-  const sideAcc = col => { const a = info.filter(x => x.m.color === col).map(x => x.acc); return a.length ? Math.round(a.reduce((p, q) => p + q, 0) / a.length) : 0; };
+  const sideAcc = col => strictAcc(info.filter(x => x.m.color === col));
   // Fehler speichern
   let added = 0;
   if (user) for (const x of info) if (x.m.color === user && (x.cls.k === 'blunder' || x.cls.k === 'mistake') && x.best && !S.mistakes.some(q => q.fen === x.fen)) { S.mistakes.push({ fen: x.fen, best: x.best, san: x.m.san, cls: x.cls.name, bestWp: x.wpB }); added++; }
@@ -508,7 +522,8 @@ async function viewReview(arg) {
    <div class="cls-row">${[['blunder', 'Patzer'], ['mistake', 'Fehler'], ['inacc', 'Ungenau'], ['best', 'Beste']].map(([k, n]) => `<span class="ck c-${k}">${cnt(me, k)} ${n}</span>`).join('')}</div>
    ${added ? `<p class="mut sm">${added} Fehler wurden ins Fehler-Training übernommen.</p>` : ''}
    ${graph}</section>
-  <div class="bwrap"><div id="bd"></div></div>
+  ${user ? coachReport(info, ev, pos, user, res) : ''}
+  <div class="bwrap" id="rvBoard"><div id="bd"></div></div>
   <div id="rvInfo" class="coach"></div>
   <div class="btns"><button class="b2" id="r0">⏮</button><button class="b2" id="rP">◀</button><button class="b2" id="rN">▶</button><button class="b2" id="rE">⏭</button><button class="b2" id="rF">⇅</button></div>
   <div class="mlist" id="ml">${info.map((x, i) => `${i % 2 === 0 ? `<i>${i / 2 + 1}.</i>` : ''}<button data-i="${i + 1}" class="c-${x.cls.k}">${de(x.m.san)}${x.cls.sym}</button>`).join('')}</div>`;
@@ -525,13 +540,130 @@ async function viewReview(arg) {
     if (x.best && uciOf(x.m) !== x.best && ['blunder', 'mistake', 'inacc'].includes(x.cls.k)) { ar.push({ ...parseUci(x.best), color: 'g' }); }
     board.setArrows(ar);
     const bs = x.best ? de(new Chess(x.fen).move(parseUci(x.best)).san) : '';
-    $('#rvInfo').innerHTML = `<div class="cb ${x.cls.k}"><b>${de(x.m.san)}${x.cls.sym} – ${x.cls.name}</b> <span class="mut">(${Math.abs(evW) > 5000 ? 'Matt' : fmtEval(evW)})</span>${ar.length ? `<br>Besser war <b>${bs}</b> (grüner Pfeil).` : ''}</div>`;
+    const why = ar.length ? explainMistake(x, ev[cur], pos[cur]) : '';
+    $('#rvInfo').innerHTML = `<div class="cb ${x.cls.k}"><b>${de(x.m.san)}${x.cls.sym} – ${x.cls.name}</b> <span class="mut">(${Math.abs(evW) > 5000 ? 'Matt' : fmtEval(evW)})</span>${ar.length ? `<br>Besser war <b>${bs}</b> (grüner Pfeil).${why}` : ''}</div>`;
   };
   $('#r0').onclick = () => show(0); $('#rP').onclick = () => show(cur - 1); $('#rN').onclick = () => show(cur + 1); $('#rE').onclick = () => show(pos.length - 1); $('#rF').onclick = () => board.flip();
   $('#ml').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  main.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { show(+b.dataset.km); $('#rvBoard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  main.querySelectorAll('[data-train]').forEach(b => b.onclick = () => { const t = b.dataset.train; if (t === 'mistakes') go('mistakes'); else if (t.startsWith('lesson:')) go('lesson', t.slice(7)); else go('puzzle', { theme: t, count: 10, label: '10× ' + (THEMES[t] || 'Taktik'), taskKey: 'rep:' + t, lesson: 'denken' }); });
   $('#gr').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); show(Math.round((e.clientX - r.left) / r.width * (pos.length - 1))); };
   const firstBad = info.findIndex(x => x.m.color === me && (x.cls.k === 'blunder' || x.cls.k === 'mistake'));
   show(firstBad >= 0 ? firstBad + 1 : 0);
+}
+
+/* ---------- Coach-Bericht ---------- */
+const clampCp = v => Math.max(-4000, Math.min(4000, v));
+// Genauigkeit wie Lichess: Durchschnitt + harmonisches Mittel; Materialverluste zählen auch in verlorenen Stellungen
+function strictAcc(list) {
+  if (!list.length) return 0;
+  const a = list.map(x => Math.max(1, x.acc2 != null ? x.acc2 : x.acc));
+  const mean = a.reduce((p, q) => p + q, 0) / a.length; const harm = a.length / a.reduce((p, q) => p + 1 / q, 0);
+  return Math.round((mean + harm) / 2);
+}
+const PNAME = { p: 'Bauer', n: 'Springer', b: 'Läufer', r: 'Turm', q: 'Dame', k: 'König' };
+const PVAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const PART = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame', k: 'den König' };
+// Beschreibt, was ein Zug macht: Matt, Schach, Schlagen, Gabel
+function describe(fen, uci, mate) {
+  if (!uci) return '';
+  const c = new Chess(fen); let m; try { m = c.move(parseUci(uci)); } catch { return ''; }
+  const parts = [];
+  if (c.isCheckmate()) return `${de(m.san)} (setzt sofort matt)`;
+  if (mate != null && mate > 0) parts.push(`führt zu Matt in ${mate}`);
+  if (m.captured) parts.push(`schlägt ${PART[m.captured]}`);
+  if (c.inCheck()) parts.push('gibt Schach');
+  let hit = [];
+  try { for (const row of c.board()) for (const pc of row) if (pc && pc.color !== m.color && (PVAL[pc.type] >= 3 || pc.type === 'k') && c.attackers(pc.square, m.color).includes(m.to)) hit.push(pc.type); } catch {}
+  if (hit.length >= 2) parts.push(`ist eine Gabel (greift ${hit.map(t => PNAME[t]).join(' und ')} an)`);
+  else if (!parts.length && m.promotion) parts.push('wandelt um');
+  return `${de(m.san)}${parts.length ? ' (' + parts.join(', ') + ')' : ''}`;
+}
+function explainMistake(x, evAfter, fenAfter) {
+  const parts = [];
+  const good = describe(x.fen, x.best, null); if (good.includes('(')) parts.push(`Bester Zug: ${good}.`);
+  const reply = evAfter && evAfter.best ? describe(fenAfter, evAfter.best, evAfter.mate) : '';
+  if (reply.includes('(')) parts.push(`Starke Antwort deines Gegners: ${reply}.`);
+  return parts.length ? '<br><span class="why">' + parts.join(' ') + '</span>' : '';
+}
+function material(fen) { let t = 0; for (const row of new Chess(fen).board()) for (const pc of row) if (pc && pc.type !== 'p' && pc.type !== 'k') t += PVAL[pc.type]; return t; }
+function coachReport(info, ev, pos, me, res) {
+  const mine = info.map((x, i) => ({ ...x, i })).filter(x => x.m.color === me);
+  if (mine.length < 3) return '';
+  const avg = a => a.length ? strictAcc(a) : null;
+  const acc = strictAcc(mine);
+  const nBl = mine.filter(x => x.cls.k === 'blunder').length, nMi = mine.filter(x => x.cls.k === 'mistake').length;
+  const perf = Math.round(Math.max(300, Math.min(2800, 400 + (acc - 50) * 40 - nBl * 120 - nMi * 50)) / 50) * 50;
+  // Phasen
+  const phase = x => x.i < 20 ? 'op' : material(x.fen) <= 13 ? 'eg' : 'mg';
+  const ph = { op: mine.filter(x => phase(x) === 'op'), mg: mine.filter(x => phase(x) === 'mg'), eg: mine.filter(x => phase(x) === 'eg') };
+  const errIn = l => l.some(x => x.cls.k === 'blunder' || x.cls.k === 'mistake');
+  const gradeP = l => { if (!l.length) return ''; const a = strictAcc(l); if (l.some(x => x.cls.k === 'blunder')) return '<b class="g-bad">schwach</b>'; return a >= 85 && !errIn(l) ? '<b class="g-ok">stark</b>' : a >= 70 ? '<b class="g-mid">okay</b>' : '<b class="g-bad">schwach</b>'; };
+  const good = [], bad = [], train = [];
+  // --- Eröffnung ---
+  const opMoves = mine.filter(x => x.i < 24).map(x => x.m);
+  const castled = mine.find(x => x.m.san.startsWith('O-O'));
+  const castledEarly = castled && castled.i < 24;
+  const minorsOut = (() => { const c = new Chess(pos[Math.min(pos.length - 1, 24)]); const home = me === 'w' ? ['b1', 'g1', 'c1', 'f1'] : ['b8', 'g8', 'c8', 'f8']; return home.filter(sq => { const p = c.get(sq); return p && p.color === me && (p.type === 'n' || p.type === 'b'); }).length; })();
+  const earlyQueen = mine.find(x => x.i < 10 && x.m.piece === 'q' && !x.m.captured);
+  const moved = {}; let doubleMoves = 0; for (const m of opMoves.slice(0, 8)) { if (m.piece !== 'p' && m.piece !== 'k') { if (moved[m.from]) doubleMoves++; moved[m.to] = 1; } }
+  if (castledEarly) good.push('Du hast früh rochiert – dein König war sicher.');
+  else if (info.length > 24) { bad.push('Du hast in den ersten 12 Zügen <b>nicht rochiert</b>. Ein König in der Mitte ist ein Angriffsziel.'); train.push(['lesson:eroeffnung', 'Lektion Eröffnungsprinzipien']); }
+  if (info.length > 24) { if (minorsOut === 0) good.push('Alle Springer und Läufer waren nach 12 Zügen entwickelt.'); else bad.push(`Nach 12 Zügen standen noch <b>${minorsOut} Leichtfigur${minorsOut > 1 ? 'en' : ''}</b> auf dem Ausgangsfeld. Erst entwickeln, dann angreifen.`); }
+  if (earlyQueen) bad.push(`Du hast die <b>Dame sehr früh</b> gezogen (${de(earlyQueen.m.san)}). Der Gegner kann sie mit Entwicklungszügen jagen und gewinnt Zeit.`);
+  if (doubleMoves >= 2) bad.push('In der Eröffnung hast du <b>Figuren mehrfach gezogen</b>, statt neue zu entwickeln.');
+  if (ph.op.length >= 5 && !errIn(ph.op) && avg(ph.op) >= 80) good.push('Deine Eröffnung war sauber gespielt.');
+  // --- Taktik ---
+  const blunders = mine.filter(x => x.cls.k === 'blunder'), mistakes = mine.filter(x => x.cls.k === 'mistake');
+  let hanging = 0, missed = 0, ignoredThreat = 0;
+  for (const x of [...blunders, ...mistakes]) {
+    const evA = ev[x.i + 1]; const wpA = x.wpB - x.loss;
+    let reply = null; try { if (evA.best) { const c = new Chess(pos[x.i + 1]); reply = c.move(parseUci(evA.best)); } } catch {}
+    if (reply && reply.captured && PVAL[reply.captured] >= 3 && x.cpLoss >= 200) hanging++;
+    else if (wpA >= 55) missed++;
+    else ignoredThreat++;
+  }
+  if (hanging) { bad.push(`<b>${hanging}× hast du eine Figur hängen lassen</b> oder ungedeckt hingestellt. Mach vor jedem Zug den Blunder-Check: „Was kann er nach meinem Zug schlagen?“`); train.push(['hangingPiece', 'Hängende Figuren']); }
+  if (missed) { bad.push(`<b>${missed}× hast du eine starke Chance verpasst</b> (z.B. Figurengewinn oder Angriff). Prüfe immer zuerst: Schachs, Schläge, Drohungen.`); train.push(['fork', 'Gabeln finden']); }
+  if (ignoredThreat) { bad.push(`<b>${ignoredThreat}× hast du eine Drohung deines Gegners übersehen.</b> Frag dich nach jedem gegnerischen Zug: „Was will er?“`); train.push(['defensiveMove', 'Verteidigung']); }
+  // Gegnerfehler bestraft?
+  let punished = 0, notPunished = 0;
+  for (const x of info) if (x.m.color !== me && (x.cls.k === 'blunder' || x.cls.k === 'mistake')) { const nx = info[x.i + 1] || info[info.indexOf(x) + 1]; if (!nx) continue; if (nx.loss < 5) punished++; else notPunished++; }
+  if (punished) good.push(`Du hast <b>${punished} Fehler deines Gegners sofort bestraft</b> – genau so gewinnt man Partien.`);
+  if (notPunished) { bad.push(`${notPunished}× hat dein Gegner einen Fehler gemacht und <b>du hast es nicht ausgenutzt</b>. Nach jedem gegnerischen Zug: Hängt jetzt etwas bei ihm?`); train.push(['hangingPiece', 'Hängende Figuren']); }
+  // Serie guter Züge
+  let run = 0, best = 0; for (const x of mine) { if (x.loss < 5) { run++; best = Math.max(best, run); } else run = 0; }
+  if (best >= 8) good.push(`Du hattest eine Serie von <b>${best} guten Zügen am Stück</b> ohne Ungenauigkeit.`);
+  const bestCnt = mine.filter(x => x.cls.k === 'best').length;
+  if (bestCnt >= 3) good.push(`${bestCnt}× hast du exakt den Zug von Stockfish gefunden.`);
+  if (!blunders.length && mine.length >= 10) good.push('<b>Kein einziger Patzer</b> in der ganzen Partie – stark!');
+  // Gewinnstellung verschenkt?
+  const hadWin = mine.some(x => x.wpB >= 85);
+  if (hadWin && res && res !== 'w') { bad.push('Du hattest zwischendurch eine <b>gewonnene Stellung</b>, aber nicht gewonnen. Wenn du vorne liegst: Figuren tauschen, keine Risiken, ruhig verwerten.'); train.push(['lesson:grundmatts', 'Endspiel-Technik']); }
+  if (ph.eg.length >= 4 && (avg(ph.eg) < 70 || errIn(ph.eg))) { bad.push('Im <b>Endspiel</b> hast du Genauigkeit verloren.'); train.push(['lesson:bauernend', 'Lektion Bauernendspiele']); }
+  if (!good.length) good.push('Du hast die Partie bis zum Ende gekämpft – jede analysierte Partie macht dich stärker.');
+  if (!bad.length) bad.push('Kaum etwas zu meckern. Spiel als Nächstes gegen einen stärkeren Gegner!');
+  // Schlüsselmomente: die 3 größten Fehler
+  const sev = x => x.loss + x.cpLoss / 25;
+  const key = [...mine].filter(x => ['blunder', 'mistake', 'inacc'].includes(x.cls.k) && x.best).sort((a, b) => sev(b) - sev(a)).slice(0, 3).sort((a, b) => a.i - b.i);
+  const keyHtml = key.map(x => {
+    const n = Math.floor(x.i / 2) + 1; const bs = de(new Chess(x.fen).move(parseUci(x.best)).san);
+    const bd = describe(x.fen, x.best, null); const evA = ev[x.i + 1];
+    const rp = evA && evA.best ? describe(pos[x.i + 1], evA.best, evA.mate) : '';
+    return `<button class="km" data-km="${x.i + 1}"><span class="km-n c-${x.cls.k}">${n}${me === 'b' ? '…' : '.'} ${de(x.m.san)}${x.cls.sym}</span><span class="km-t">Besser: <b>${bd || bs}</b>.${rp.includes('(') ? ` <span class="why">Gegner-Antwort: ${rp}.</span>` : ''}</span><span class="arrow">›</span></button>`;
+  }).join('');
+  const uniq = [...new Map(train.map(t => [t[0], t])).values()].slice(0, 3);
+  if (mine.some(x => x.cls.k === 'blunder' || x.cls.k === 'mistake')) uniq.unshift(['mistakes', 'Deine Fehler aus dieser Partie']);
+  const verdict = nBl >= 2 || acc < 55 ? 'Schwierige Partie – aber genau daraus lernst du am meisten.' : nBl === 1 || acc < 70 ? 'Ein großer Fehler hat viel gekostet.' : nMi >= 2 || acc < 80 ? 'Solide, aber mit ein paar Lücken.' : acc >= 92 ? 'Hervorragend gespielt!' : 'Starke Partie!';
+  return `<section class="card report">
+    <div class="kicker">Coach-Bericht</div><h2>${verdict}</h2>
+    <p class="mut sm">Genauigkeit ${acc}% · gespielt wie ca. <b>${perf} Elo</b></p>
+    <div class="phases"><div><span>Eröffnung</span>${gradeP(ph.op) || '–'}</div><div><span>Mittelspiel</span>${gradeP(ph.mg) || '–'}</div><div><span>Endspiel</span>${gradeP(ph.eg) || '–'}</div></div>
+    <h3 class="g-ok">✅ Das war gut</h3><ul>${good.slice(0, 4).map(t => `<li>${t}</li>`).join('')}</ul>
+    <h3 class="g-bad">🔧 Das kannst du besser machen</h3><ul>${bad.slice(0, 4).map(t => `<li>${t}</li>`).join('')}</ul>
+    ${keyHtml ? `<h3>🎯 Schlüsselmomente</h3><div class="kms">${keyHtml}</div>` : ''}
+    ${uniq.length ? `<h3>📚 Dein Training jetzt</h3><div class="btns">${uniq.map(t => `<button class="b2" data-train="${t[0]}">${t[1]}</button>`).join('')}</div>` : ''}
+  </section>`;
 }
 
 /* =========================================================

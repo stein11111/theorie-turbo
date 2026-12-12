@@ -136,7 +136,7 @@ input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}i
 .lvl-n{font:700 20px 'Space Grotesk'}.lvl-e{color:var(--gold);font-weight:600}
 .range{width:100%;accent-color:var(--gold);height:30px}
 .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;margin-top:8px}
-.seg button{flex:1;padding:10px 4px;border-radius:10px;font-size:14px}
+.seg button{flex:1;padding:10px 4px;border-radius:10px;font-size:13px}
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
 .gl{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;border-top:1px solid var(--line);text-align:left;font-size:14px}
 .gl span:nth-child(2){flex:1}
@@ -165,6 +165,16 @@ input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}i
 .lines{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px}
 .ln{display:flex;gap:10px;padding:3px 0}.ln b{width:46px;flex:none;font-family:'Space Grotesk'}
 textarea{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px ui-monospace,Menlo,monospace;margin-top:8px;resize:vertical}
+/* Bericht */
+.report ul{padding-left:18px;margin:6px 0 4px}.report li{margin:6px 0;color:#d5dbe6}
+.report h3{margin-top:16px}.g-ok{color:var(--green)}.g-mid{color:var(--gold)}.g-bad{color:var(--orange)}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+.phases div{background:var(--card2);border-radius:10px;padding:8px;text-align:center;font-size:14px}.phases span{display:block;font-size:11px;color:var(--mut)}
+.kms{display:flex;flex-direction:column;gap:6px}
+.km{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card2);border-radius:12px;padding:10px;font-size:14px}
+.km-n{font-weight:700;white-space:nowrap}.km-n.c-blunder{color:var(--red)}.km-n.c-mistake{color:var(--orange)}.km-n.c-inacc{color:var(--gold)}
+.km-t{flex:1}.km .arrow{font-size:22px}.why{color:#c9d1de;font-size:14px}
+.report .btns .b2{flex:1 1 45%}
 /* Lernen */
 .lessons{display:flex;flex-direction:column;gap:8px}
 .lesson{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}

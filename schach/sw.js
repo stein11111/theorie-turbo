@@ -1,4 +1,4 @@
-const V='schachpro-1';
+const V='schachpro-2';
 const CORE=['./','index.html','app.js','board.js','engine.js','openings.js','lessons.js','lib/chess.js','engine/stockfish.js','engine/stockfish.wasm','puzzles.json','manifest.json','icon-192.png',
 ...['w','b'].flatMap(c=>['K','Q','R','B','N','P'].map(p=>`pieces/${c}${p}.svg`))];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
