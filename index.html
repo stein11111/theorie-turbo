@@ -137,7 +137,7 @@ textarea,select,.in{width:100%;font:16px/1.4 Barlow,sans-serif;padding:10px 12px
 textarea{min-height:84px;resize:vertical}
 .ans{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;margin-bottom:8px}
 .ck{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:700;color:var(--line)}
-.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}.ck.mk.on{background:var(--red);border-color:var(--red)}
 .ans textarea{min-height:44px}
 .del{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:20px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -267,6 +267,7 @@ const isNum=q=>!Array.isArray(q.a);
 const sol=q=>isNum(q)?String(q.a.n).replace('.',',')+' '+esc(q.a.u):q.a.filter(x=>x[1]).map(x=>esc(x[0])).join(' · ');
 const pic=q=>sign(q.sign)+(q.img?`<img class="pic" src="${q.img}" alt="Bild zur Frage">`:'');
 const srcChip=q=>q.src==='b'?'<span class="chip">Grundregel</span>':(q.nr?`<span class="chip">${esc(q.nr)}</span>`:'');
+const mineTxt=q=>Array.isArray(q.a)&&q.a.some(x=>x[2])?`<p class="hint" style="margin-top:8px">In der Fahrschul-App hattest du angekreuzt: <b>${q.a.filter(x=>x[2]).map(x=>esc(x[0])).join(' · ')}</b></p>`:'';
 function start(list){if(!list.length)return;R={list,i:0,ok:0,wrong:[],re:{}};ask()}
 function ask(){
 hideNav();const q=R.list[R.i],num=isNum(q);
@@ -294,7 +295,7 @@ if(!num)$$('.o').forEach(b=>{const k=+b.dataset.k,ok=q.a[k][1],on=sel.has(k);b.c
 else $('#ni').disabled=true;
 const st=Math.min(c.b,GOAL);
 const s=num?`Richtig ist: <b style="display:inline;font-size:inherit">${sol(q)}</b>. `:(right?'':'Die richtigen Antworten sind grün umrandet. ');
-$('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Richtig – die sitzt jetzt!':`Richtig! (${st}/${GOAL})`):'Leider falsch.'}</b>${s}${q.e?esc(q.e):''}${!right?' <br><small style="color:var(--mut)">Die Frage kommt gleich nochmal.</small>':''}</div>`;
+$('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Richtig – die sitzt jetzt!':`Richtig! (${st}/${GOAL})`):'Leider falsch.'}</b>${s}${q.e?esc(q.e):''}${!right?' <br><small style="color:var(--mut)">Die Frage kommt gleich nochmal.</small>':''}${mineTxt(q)}</div>`;
 const g=$('#go');g.textContent=R.i+1<R.list.length?'Weiter':'Auswerten';g.disabled=false}
 function next(){R.i++;R.i<R.list.length?ask():finish()}
 function finish(){
@@ -313,7 +314,7 @@ const back=isNum(q)?`<ul><li>${sol(q)}</li></ul>`:`<ul>${q.a.map(a=>`<li class="
 app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${C.i/C.list.length*100}%"></i></div><span class="chip">${C.i+1}/${C.list.length}</span><button class="star ${S.fav[q.id]?'on':''}" id="st" aria-label="Markieren">★</button></div>
 <div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${srcChip(q)}</div>
 <div class="fc" id="fc">${pic(q)}<p class="qt">${esc(q.q)}</p>${isNum(q)?'':`<ul style="padding-left:20px;margin:0">${q.a.map(a=>`<li>${esc(a[0])}</li>`).join('')}</ul>`}
-<div class="sol" id="sol" hidden><b>Richtig ist:</b>${back}${q.e?`<p class="hint">${esc(q.e)}</p>`:''}</div><p class="tap" id="tap">Antippen zum Umdrehen</p></div>
+<div class="sol" id="sol" hidden><b>Richtig ist:</b>${back}${q.e?`<p class="hint">${esc(q.e)}</p>`:''}${mineTxt(q)}</div><p class="tap" id="tap">Antippen zum Umdrehen</p></div>
 <div class="row2" id="kn" style="margin-top:14px" hidden><button class="b r c" id="no">Nicht gewusst</button><button class="b p c" id="yes" style="background:var(--ok);border-color:var(--ok)">Gewusst</button></div>`;
 $('#cl').onclick=home$;
 $('#st').onclick=e=>{e.stopPropagation();S.fav[q.id]?delete S.fav[q.id]:S.fav[q.id]=1;save();$('#st').classList.toggle('on')};
@@ -474,16 +475,18 @@ let img='';const firstA=groups[0]?groups[0].y0:0;
 if(groups.length&&firstA-qBottom>h*.12){const y0=qBottom+lh*.4,y1=firstA-lh*.4;img=crop(cv,0,y0,w,y1-y0)}
 const green=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0);for(let y=a;y<b;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2];tot++;if(gg>90&&gg>r*1.35&&gg>bb*1.15)g++}return tot?g/tot:0};
 // Musterlösung als hellgrau gefülltes Kästchen links (Fahrschul-App), sonst grün
-const grey=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xe=w*.14;for(let y=a;y<b;y+=2)for(let x=0;x<xe;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2],M=Math.max(r,gg,bb),m=Math.min(r,gg,bb),l=(r+gg+bb)/3;tot++;if(l>120&&l<215&&M-m<45&&bb>=r)g++}return tot?g/tot:0};
-let ans=groups.slice(0,6).map(g=>({t:cleanA(g.t),gr:green(g.y0-lh*.6,g.y1+lh*.6),gy:grey(g.y0-lh*.8,g.y1+lh*.8)}));
-const mg=Math.max(0,...ans.map(a=>a.gy)),useGrey=mg>.15;
+const grey=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xe=w*.14;for(let y=a;y<b;y+=2)for(let x=0;x<xe;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2],M=Math.max(r,gg,bb),m=Math.min(r,gg,bb),l=(r+gg+bb)/3;tot++;if(l>120&&l<215&&M-m<45&&bb-r>=10)g++}return tot?g/tot:0};
+// dein Kreuz: dunkel gefülltes Kästchen rechts neben der Lösungsspalte
+const dark=(y0,y1)=>{let d=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xs=w*.14|0,xe=w*.3;for(let y=a;y<b;y+=2)for(let x=xs;x<xe;x+=2){const i=(y*w+x)*4;tot++;if(px[i]+px[i+1]+px[i+2]<210)d++}return tot?d/tot:0};
+let ans=groups.slice(0,6).map(g=>({t:cleanA(g.t),gr:green(g.y0-lh*.6,g.y1+lh*.6),gy:grey(g.y0-lh*.8,g.y1+lh*.8),dk:dark(g.y0-lh*.8,g.y1+lh*.8)}));
+const mg=Math.max(0,...ans.map(a=>a.gy)),useGrey=mg>.12;
 if(useGrey)ans.forEach(a=>a.gr=a.gy);
 const mx=Math.max(0,...ans.map(a=>a.gr)),found=useGrey||mx>.004;
 let num=null;const numA=ans.find(a=>/^[\d.,]+\s*(m|km\/h|km|jahre?|promille|‰|mm|cm|%|t|kg|sekunden|s|minuten|monate)\b\.?$/i.test(a.t));
 if(numA&&ans.length<=2){const m=numA.t.match(/^([\d.,]+)\s*(.+)$/);num={n:parseFloat(m[1].replace(',','.')),u:m[2].replace(/\.$/,'')}}
 const shot=crop(cv,0,0,w,h,640);
 const nt={1:'g',2:'v',3:'vf',4:'z',5:'w',6:'t',7:'t',8:'e'}[(nr.match(/^\d\.(\d)/)||[])[1]];
-return{q:qText,nr,fp,t:nt||guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*(useGrey?.6:.3))?1:0])}}
+return{q:qText,nr,fp,t:nt||guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*(useGrey?.6:.3))?1:0,useGrey&&a.dk>.33?1:0])}}
 function crop(cv,x,y,w,h,maxW=900){const s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;I={queue:fs,i:0,added:0,dup:0};nextShot()};
 async function nextShot(){
@@ -500,10 +503,11 @@ const dup=!D.edit&&Q.some(q=>norm(q.q)===norm(D.q));
 app.innerHTML=head(D.edit?'Frage bearbeiten':`Screenshot ${I.i+1} von ${I.queue.length}`)+`
 ${D.edit?'':D.found||num?'':'<div class="warn">Lösung nicht erkannt – tippe auf ✓ bei den richtigen Antworten.</div>'}
 ${dup?'<div class="warn">Diese Frage hast du schon drin.</div>':''}
+${!num&&D.a&&D.a.some(a=>a[2])?`<div class="rule"><b>Erkannt:</b> ${D.a.filter(a=>a[1]).length} richtige Antwort(en), dein Kreuz bei ${D.a.filter(a=>a[2]).length}. Stimmt alles? Dann speichern.</div>`:''}
 ${D.shot?`<img class="shot" id="sh" src="${D.shot}" alt="Dein Screenshot">`:''}
 <label class="l" for="fq">Frage</label><textarea id="fq">${esc(D.q)}</textarea>
 ${num?`<label class="l">Lösung (Zahl + Einheit)</label><div class="split"><input class="in" id="fn" inputmode="decimal" value="${esc(String(D.num.n).replace('.',','))}"><input class="in" id="fu" value="${esc(D.num.u)}"></div>`:
-`<label class="l">Antworten <span style="font-weight:400;color:var(--mut)">– ✓ = richtig</span></label><div id="al">${D.a.map((a,k)=>`<div class="ans"><button class="ck ${a[1]?'on':''}" data-c="${k}" aria-label="richtig">✓</button><textarea data-a="${k}">${esc(a[0])}</textarea><button class="del" data-x="${k}" aria-label="Antwort löschen">×</button></div>`).join('')}</div>
+`<label class="l">Antworten <span style="font-weight:400;color:var(--mut)">– ✓ = richtige Lösung · ✗ = dein Kreuz</span></label><div id="al">${D.a.map((a,k)=>`<div class="ans" style="grid-template-columns:auto auto 1fr auto"><button class="ck ${a[1]?'on':''}" data-c="${k}" aria-label="richtige Lösung">✓</button><button class="ck mk ${a[2]?'on':''}" data-m="${k}" aria-label="dein Kreuz">✗</button><textarea data-a="${k}">${esc(a[0])}</textarea><button class="del" data-x="${k}" aria-label="Antwort löschen">×</button></div>`).join('')}</div>
 <button class="lnk" id="aa">+ Antwort hinzufügen</button>`}
 <div class="split"><div><label class="l" for="ff">Fehlerpunkte</label><select id="ff">${[2,3,4,5].map(n=>`<option ${n===D.fp?'selected':''}>${n}</option>`).join('')}</select></div>
 <div><label class="l" for="ft">Thema</label><select id="ft">${Object.keys(T).map(k=>`<option value="${k}" ${k===D.t?'selected':''}>${T[k]}</option>`).join('')}</select></div></div>
@@ -511,15 +515,17 @@ ${D.img?`<label class="l">Bild zur Frage</label><img class="pic" src="${D.img}" 
 <button class="lnk" id="tn">${num?'Ist keine Zahlenfrage':'Ist eine Zahlenfrage'}</button>
 <div class="btns" style="margin-top:8px"><button class="b p c" id="sv">${D.edit?'Speichern':'Passt – speichern'}</button><button class="b c" id="sk">${D.edit?'Abbrechen':'Überspringen'}</button></div>`;
 const sync=()=>{D.q=$('#fq').value;D.fp=+$('#ff').value;D.t=$('#ft').value;if($('#fn'))D.num={n:parseFloat($('#fn').value.replace(',','.')),u:$('#fu').value.trim()};else $$('[data-a]').forEach(t=>D.a[+t.dataset.a][0]=t.value)};
+const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'};$$('textarea').forEach(t=>{fit(t);t.addEventListener('input',()=>fit(t))});
 if($('#sh'))$('#sh').onclick=()=>$('#sh').classList.toggle('full');
 $$('[data-c]').forEach(b=>b.onclick=()=>{sync();const k=+b.dataset.c;D.a[k][1]=D.a[k][1]?0:1;b.classList.toggle('on')});
+$$('[data-m]').forEach(b=>b.onclick=()=>{sync();const k=+b.dataset.m;D.a[k][2]=D.a[k][2]?0:1;b.classList.toggle('on')});
 $$('[data-x]').forEach(b=>b.onclick=()=>{sync();D.a.splice(+b.dataset.x,1);review()});
 if($('#aa'))$('#aa').onclick=()=>{sync();D.a.push(['',0]);review()};
 if($('#ri'))$('#ri').onclick=()=>{sync();D.img='';review()};
 $('#tn').onclick=()=>{sync();if(num){D.a=D.a&&Array.isArray(D.a)?D.a:[[String(D.num.n).replace('.',',')+' '+D.num.u,1]];D.num=null}else{const m=(D.a&&D.a[0]?D.a[0][0]:'').match(/([\d.,]+)\s*(.*)/);D.num={n:m?parseFloat(m[1].replace(',','.')):0,u:m?m[2]:'m'}}review()};
 $('#sk').onclick=()=>{if(D.edit)return list();I.i++;nextShot()};
 $('#sv').onclick=async()=>{sync();
-const a=D.num?{n:D.num.n,u:D.num.u}:D.a.filter(x=>x[0].trim()).map(x=>[x[0].trim(),x[1]?1:0]);
+const a=D.num?{n:D.num.n,u:D.num.u}:D.a.filter(x=>x[0].trim()).map(x=>[x[0].trim(),x[1]?1:0,x[2]?1:0]);
 if(!D.q.trim())return warn('Die Frage ist leer.');
 if(D.num&&isNaN(a.n))return warn('Bitte eine Zahl als Lösung eintragen.');
 if(!D.num&&a.length<2)return warn('Es braucht mindestens zwei Antworten.');
