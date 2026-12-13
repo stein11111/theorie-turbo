@@ -154,7 +154,6 @@ textarea{min-height:84px;resize:vertical}
 <nav class="nav" id="nav" hidden></nav>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="bk" accept="application/json,.json" hidden>
-<script src="basis.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
@@ -165,23 +164,21 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // ---------- Grundregeln (eingebaut) ----------
-const TM={g:'g',v:'vf',z:'z',s:'v',u:'v',h:'v',a:'e',t:'t',w:'w',b:'v',l:'t'};
-const B=(window.BRAW||[]).map((r,i)=>({id:'b'+i,src:'b',t:TM[r[0]]||'v',fp:r[1],q:r[2],a:r[3],e:r[4]||'',sign:r[5]||'',img:'',shot:''}));
-const SG=window.SG||{};
+const B=[],SG={}; // nur eigene Fragen
 const sign=k=>k&&SG[k]?`<svg class="sign" viewBox="0 0 100 100" role="img" aria-label="Verkehrszeichen">${SG[k]}</svg>`:'';
 // ---------- Speicher ----------
 const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('theorie-turbo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const st=db.transaction('kv',mode).objectStore('kv'),rq=fn(st);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}));
 let Q=[],S={c:{},ex:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.log=S.log||{};S.fav=S.fav||{};S.set=Object.assign({date:'',goal:50,basis:true},S.set||{});S.src=S.src||'all';
+S.log=S.log||{};S.fav=S.fav||{};S.set=Object.assign({date:'',goal:50,basis:true},S.set||{});S.src='mine';for(const k of Object.keys(S.c))if(/^b\d+$/.test(k))delete S.c[k];for(const k of Object.keys(S.fav))if(/^b\d+$/.test(k))delete S.fav[k];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveQ=()=>idb('readwrite',st=>st.put(Q,'qs')).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const card=id=>S.c[id]||(S.c[id]={b:0,n:0,w:0});
 const sits=q=>(S.c[q.id]?.b||0)>=GOAL;
 const lvl=q=>{const c=S.c[q.id];if(!c||!c.n)return'n';if(c.b>=GOAL)return'g';if(c.b===0)return'r';return'y'};
-const pool=(src=S.src)=>src==='mine'?Q:src==='basis'?B:(S.set.basis?Q.concat(B):Q);
+const pool=()=>Q;
 const open=(l=pool())=>l.filter(q=>!sits(q));
 function ready(l=pool()){if(!l.length)return 0;let s=0;for(const q of l)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*l.length)*100)}
 function pick(list,n){return list.map(q=>{const c=S.c[q.id]||{b:0,n:0,w:0};return[q,c.b*10-(c.n?0:3)-c.w*2+(q.src==='b'?2:0)+Math.random()*6]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
@@ -218,7 +215,7 @@ ${dl!==null?`<div class="cd"><b>${dl>0?dl:dl===0?'Heute':'–'}</b><span>${dl>0?
 <div class="panel"><div class="goal"><div><h3 style="margin:0">Tagesziel</h3><span class="chip">${st?`Serie: ${st} ${st===1?'Tag':'Tage'}`:'Starte deine Serie'}</span></div><b>${td}/${g}</b></div><div class="pb"><i style="width:${Math.min(100,td/g*100)}%"></i></div>
 ${dl!==null&&dl>0&&op?`<p class="note" style="margin:8px 0 0">Damit du rechtzeitig fertig wirst: ca. ${Math.ceil(op*GOAL/dl)} Antworten pro Tag.</p>`:''}</div>
 <div class="btns">
-<button class="b p" id="learn" ${op?'':'disabled'}>Weiterlernen<small>${op?`${Math.min(15,op)} Fragen`:'alles sitzt!'}</small></button>
+<button class="b p" id="learn" ${op?'':'disabled'}>Weiterlernen<small>${op?`${Math.min(15,op)} Fragen`:l.length?'alles sitzt!':'noch keine Fragen'}</small></button>
 <div class="row2"><button class="b r" id="exam">Prüfung<small>simulieren</small></button><button class="b y" id="add">Fotos<small>hinzufügen</small></button></div>
 </div>
 <div class="panel"><h3>Lernstand</h3>${amp(l)}${legend(c)}</div>
@@ -232,8 +229,7 @@ function learnTab(){
 const l=pool(),c=counts(l),fav=l.filter(q=>S.fav[q.id]),wr=l.filter(q=>lvl(q)==='r');
 const used=Object.keys(T).filter(k=>l.some(q=>q.t===k));
 shell('learn',head('Lernen')+`
-<div class="seg">${[['all','Alle'],['mine','Meine Fotos'],['basis','Grundregeln']].map(([k,n])=>`<button data-s="${k}" class="${S.src===k?'on':''}">${n}</button>`).join('')}</div>
-${!l.length?`<div class="rule">${S.src==='mine'?'Noch keine eigenen Fragen. Füge im Tab „Fragen“ Screenshots hinzu.':'Keine Fragen in dieser Auswahl.'}</div>`:`
+${!l.length?`<div class="rule">Noch keine Fragen. Füge im Tab „Fragen“ Screenshots von deinen falschen Fragen hinzu.</div>`:`
 <div class="panel"><h3>${l.length} Fragen · ${ready(l)} % prüfungsreif</h3>${amp(l)}${legend(c)}</div>
 <div class="btns">
 <button class="b p" id="sm" ${open(l).length?'':'disabled'}>Smart lernen<small>schwächste zuerst</small></button>
@@ -241,7 +237,6 @@ ${!l.length?`<div class="rule">${S.src==='mine'?'Noch keine eigenen Fragen. Füg
 <div class="row2"><button class="b" id="nw" ${c.n?'':'disabled'}>Neue<small>${c.n}</small></button><button class="b" id="kk">Karteikarten</button></div>
 </div>
 <h2>Themen</h2><div class="tl">${used.map(k=>{const tl=l.filter(q=>q.t===k);return `<button class="t" data-t="${k}"><b>${T[k]}</b><span>${tl.filter(sits).length}/${tl.length}</span>${amp(tl)}</button>`}).join('')}</div>`}`);
-$$('[data-s]').forEach(b=>b.onclick=()=>{S.src=b.dataset.s;save();learnTab()});
 if(!l.length)return;
 $('#sm').onclick=()=>start(pick(open(l),15));
 $('#wr').onclick=()=>start(shuf(wr).slice(0,20));
@@ -314,18 +309,16 @@ app.innerHTML=head('Karteikarten')+`<div class="res" style="background:var(--blu
 $('#again').onclick=()=>{const l=pool(),o=open(l);startCards(pick(o.length?o:l,30))};$('#hm').onclick=home$;scrollTo(0,0)}
 // ---------- Prüfung ----------
 function examTab(){
-const l=S.set.basis?Q.concat(B):Q,ex=S.ex.slice().reverse(),pass=S.ex.filter(e=>e.ok).length,last5=S.ex.slice(-5),p5=last5.filter(e=>e.ok).length;
+const l=Q,ex=S.ex.slice().reverse(),pass=S.ex.filter(e=>e.ok).length,last5=S.ex.slice(-5),p5=last5.filter(e=>e.ok).length;
 shell('exam',head('Prüfung')+`
 <div class="hero"><div class="txt"><div><div class="big">${S.ex.length?`${p5}/${last5.length}`:'Bereit?'}</div><p>${S.ex.length?'der letzten Prüfungen bestanden':'Mach deine erste Probeprüfung.'}</p></div></div>${road(last5.length?p5/last5.length*100:0)}</div>
 <div class="btns"><button class="b r" id="go1" ${l.length?'':'disabled'}>Prüfung starten<small>${Math.min(30,l.length)} Fragen</small></button></div>
 <div class="rule"><b>Wie in der echten Prüfung:</b> Du siehst die Lösung erst nach der Abgabe. Du kannst Fragen markieren und vor- und zurückspringen. Bestanden mit höchstens 10 Fehlerpunkten – zwei falsche 5-Punkte-Fragen bedeuten nicht bestanden.</div>
-${!S.set.basis&&Q.length<30?`<p class="note">Du hast erst ${Q.length} eigene Fragen. Schalte unter „Fragen“ die Grundregeln dazu, dann kommen volle 30 Fragen zusammen.</p>`:''}
+${Q.length&&Q.length<30?`<p class="note">Du hast ${Q.length} Fragen drin – die Prüfung nimmt alle davon. Ab 30 Fragen werden jedes Mal 30 zufällig gezogen.</p>`:''}${!Q.length?'<p class="note">Füge zuerst Screenshots hinzu.</p>':''}
 ${ex.length?`<h2>Verlauf</h2><div class="tl">${ex.slice(0,15).map(e=>`<div class="t"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} FP · ${esc(e.d)}${e.s?` · ${Math.round(e.s/60)} Min`:''}</span></div>`).join('')}</div><p class="note">${pass} von ${S.ex.length} Probeprüfungen bestanden.</p>`:''}`);
 $('#go1').onclick=startExam}
 function startExam(){
-let l=S.set.basis?Q.concat(B):Q;if(!l.length)return go('exam');
-// eigene Fragen bevorzugen, schwache zuerst einmischen
-const mine=shuf(Q),rest=shuf(S.set.basis?B:[]);l=mine.concat(rest).slice(0,30);
+if(!Q.length)return go('exam');const l=shuf(Q).slice(0,30);
 E={list:shuf(l),ans:[],flag:new Set(),i:0,t0:Date.now()};clearInterval(timer);timer=setInterval(tick,1000);showE()}
 const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 function tick(){const el=document.getElementById('tm');if(el&&E)el.textContent=mmss(Math.floor((Date.now()-E.t0)/1000))}
@@ -371,7 +364,7 @@ const wrong=E.list.filter((_,i)=>!res[i]);
 $('#again').onclick=startExam;$('#hm').onclick=()=>go('exam');if($('#tw'))$('#tw').onclick=()=>start(wrong);scrollTo(0,0)}
 // ---------- Statistik ----------
 function statsTab(){
-const l=pool('all'),c=counts(l);let tot=0,ok=0;for(const k in S.log){tot+=S.log[k][0];ok+=S.log[k][1]}
+const l=Q,c=counts(l);let tot=0,ok=0;for(const k in S.log){tot+=S.log[k][0];ok+=S.log[k][1]}
 const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=S.log[dkey(d)]||[0,0];days.push({d,v})}
 const mx=Math.max(S.set.goal,...days.map(x=>x.v[0])),pass=S.ex.filter(e=>e.ok).length;
 shell('stats',head('Statistik')+`
@@ -379,28 +372,26 @@ shell('stats',head('Statistik')+`
 <div class="tile"><b>${streak()}</b><span>Tage Serie</span></div><div class="tile"><b>${pass}/${S.ex.length}</b><span>Prüfungen bestanden</span></div></div>
 <div class="panel"><h3>Letzte 14 Tage</h3><div class="days">${days.map(x=>`<div title="${x.v[0]} Antworten"><i class="ay" style="height:${(x.v[0]-x.v[1])/mx*100}%"></i><i class="ag" style="height:${x.v[1]/mx*100}%"></i><span>${x.d.getDate()}.</span></div>`).join('')}</div>
 <div class="leg"><span><i class="ag"></i>richtig</span><span><i class="ay"></i>falsch</span><span>Tagesziel: ${S.set.goal}</span></div></div>
-<div class="panel"><h3>Lernstand gesamt</h3>${amp(l)}${legend(c)}<p class="note">Eigene Fragen: ${Q.length} · Grundregeln: ${B.length}${S.set.basis?'':' (ausgeblendet)'}</p></div>
+<div class="panel"><h3>Lernstand gesamt</h3>${amp(l)}${legend(c)}<p class="note">${Q.length} Fragen insgesamt</p></div>
 ${S.ex.length?`<div class="panel"><h3>Fehlerpunkte je Prüfung</h3><div class="days" style="grid-template-columns:repeat(${Math.min(14,S.ex.length)},minmax(0,1fr))">${S.ex.slice(-14).map((e,i)=>`<div><i class="${e.ok?'ag':'ar'}" style="height:${Math.min(100,Math.max(3,e.fp/30*100))}%"></i><span>${e.fp}</span></div>`).join('')}</div><p class="note">Grün = bestanden. Ziel: höchstens 10 Fehlerpunkte.</p></div>`:''}`)}
 // ---------- Fragen & Einstellungen ----------
 function qsTab(){
 const n=Q.length;
 shell('qs',head('Fragen')+`
-<div class="btns"><button class="b y" id="add">Screenshots hinzufügen<small>${n} eigene Fragen</small></button>${n?`<button class="b" id="list">Meine Fragen ansehen<small>bearbeiten, löschen</small></button>`:''}</div>
+<div class="btns"><button class="b y" id="add">Screenshots hinzufügen<small>${n} Fragen drin</small></button>${n?`<button class="b" id="list">Meine Fragen ansehen<small>bearbeiten, löschen</small></button>`:''}</div>
 <div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen und alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus.</div>
 <div class="panel"><h3>Einstellungen</h3>
 <div class="set"><span>Prüfungstermin</span><input class="in" type="date" id="dt" value="${esc(S.set.date)}"></div>
 <div class="set"><span>Tagesziel (Antworten)</span><select id="gl">${[20,30,50,80,100,150,200].map(v=>`<option ${v===S.set.goal?'selected':''}>${v}</option>`).join('')}</select></div>
-<div class="set"><span>Grundregeln mitlernen<br><small style="color:var(--mut)">${B.length} eigene Übungsfragen zu allen Regeln</small></span><button class="sw ${S.set.basis?'on':''}" id="bs" aria-label="Grundregeln an/aus"></button></div>
 </div>
 <div class="panel"><h3>Sichern</h3><p class="note" style="margin-top:0">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
 <div class="row2"><button class="b c" id="exp" style="min-height:48px">Backup speichern</button><button class="b c" id="imp" style="min-height:48px">Backup laden</button></div>
 <button class="lnk" id="rs">Lernfortschritt zurücksetzen</button>
 <div class="conf" id="cf"><button class="b r c" id="rsy" style="min-height:44px">Ja, zurücksetzen</button><button class="b c" id="rsn" style="min-height:44px">Abbrechen</button></div></div>
-<p class="note">Grundregeln sind eigene Übungsfragen, nicht der amtliche Fragenkatalog. Deine Screenshots bleiben nur auf deinem Gerät.</p>`);
+<p class="note">Deine Screenshots bleiben nur auf deinem Gerät.</p>`);
 $('#add').onclick=()=>fileIn.click();if($('#list'))$('#list').onclick=list;
 $('#dt').onchange=e=>{S.set.date=e.target.value;save()};
 $('#gl').onchange=e=>{S.set.goal=+e.target.value;save()};
-$('#bs').onclick=()=>{S.set.basis=!S.set.basis;save();qsTab()};
 $('#exp').onclick=exportBk;$('#imp').onclick=()=>bkIn.click();
 $('#rs').onclick=()=>$('#cf').classList.add('show');$('#rsn').onclick=()=>$('#cf').classList.remove('show');
 $('#rsy').onclick=()=>{S.c={};S.ex=[];S.log={};S.fav={};save();qsTab()}}
