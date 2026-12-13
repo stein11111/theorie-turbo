@@ -207,22 +207,40 @@ nav.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));s
 function go(tab){clearInterval(timer);R=null;C=null;E=null;S.tab=tab;save();({home,learn:learnTab,exam:examTab,stats:statsTab,qs:qsTab}[tab]||home)()}
 const home$=()=>go(S.tab||'home');
 // ---------- Start ----------
+function prep(){
+const tot=S.set.total||1286,gaps=Q.length,done=Math.min(tot,Math.max(S.set.done||0,gaps)),c=counts(Q),op=open(Q).length;
+const known=Math.max(0,done-gaps)+c.g+.5*c.y,cov=Math.min(100,Math.round(known/tot*100));
+const ex5=S.ex.slice(-5),p5=ex5.filter(e=>e.ok).length,last3=S.ex.length>=3&&S.ex.slice(-3).every(e=>e.ok);
+let lv;if(cov>=95&&last3)lv=['Prüfungsbereit','var(--ok)'];else if(cov>=85)lv=['Fast bereit','var(--ok)'];else if(cov>=60)lv=['Auf gutem Weg','var(--yel)'];else if(cov>=25)lv=['Mittendrin','var(--yel)'];else lv=['Am Anfang','var(--red)'];
+const next=done<tot?`Als Nächstes: noch ${tot-done} Fragen in der Fahrschul-App durchgehen und die falschen screenshotten.`:op?`Als Nächstes: deine ${op} offenen Lücken schließen.`:!last3?'Als Nächstes: Probeprüfungen machen, bis du 3× hintereinander bestehst.':'Du kannst dich zur Prüfung anmelden. Bleib bis dahin mit einer Probeprüfung am Tag im Training.';
+return{tot,gaps,done,c,op,cov,ex5,p5,last3,lv,next}}
 function home(){
-const l=pool(),r=ready(l),c=counts(l),dl=daysLeft(),td=today(),g=S.set.goal,st=streak(),op=open(l).length;
+const P=prep(),dl=daysLeft(),td=today(),g=S.set.goal,st=streak(),l=Q;
+const row=(t,v,n,col)=>`<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>${t}</span><b style="white-space:nowrap">${v}</b></div><div class="pb" style="margin-top:4px"><i style="width:${n}%;background:${col||'var(--ok)'}"></i></div></div>`;
+const perDay=dl>0?[Math.ceil((P.tot-P.done)/dl),Math.ceil(P.op*GOAL/dl)]:null;
 shell('home',head('Klasse B')+`
-<section class="hero"><div class="txt"><div><div class="big">${r} %</div><p>prüfungsreif · ${c.g} von ${l.length} sicher</p></div>
-${dl!==null?`<div class="cd"><b>${dl>0?dl:dl===0?'Heute':'–'}</b><span>${dl>0?(dl===1?'Tag bis zur Prüfung':'Tage bis zur Prüfung'):dl===0?'ist Prüfung – viel Erfolg!':'Prüfung war'}</span></div>`:''}</div>${road(r)}</section>
+<section class="hero"><div class="txt"><div><div class="big">${P.cov} %</div><p>vorbereitet · <b style="color:${P.lv[1]==='var(--red)'?'#ff8a80':P.lv[1]}">${P.lv[0]}</b></p></div>
+${dl!==null?`<div class="cd"><b>${dl>0?dl:dl===0?'Heute':'–'}</b><span>${dl>0?(dl===1?'Tag bis zur Prüfung':'Tage bis zur Prüfung'):dl===0?'ist Prüfung – viel Erfolg!':'Prüfung war'}</span></div>`:''}</div>${road(P.cov)}</section>
+<div class="panel"><h3>Wie gut bin ich vorbereitet?</h3>
+<p style="margin:0">${P.next}</p>
+${row('In der Fahrschul-App durchgegangen',`${P.done} / ${P.tot}`,P.done/P.tot*100,'var(--blue)')}
+${row('Deine Lücken geschlossen',`${P.c.g} / ${P.gaps}`,P.gaps?P.c.g/P.gaps*100:0)}
+${row('Probeprüfungen bestanden (letzte 5)',P.ex5.length?`${P.p5} / ${P.ex5.length}`:'noch keine',P.ex5.length?P.p5/P.ex5.length*100:0,P.ex5.length&&P.p5/P.ex5.length<.6?'var(--red)':'var(--ok)')}
+<label class="l" for="dn" style="font-weight:500;font-size:15px">Wie viele Fragen hast du in der Fahrschul-App schon durch?</label>
+<div class="split"><input class="in" id="dn" type="number" inputmode="numeric" min="0" max="${P.tot}" value="${S.set.done||''}" placeholder="z. B. 400"><button class="b p c" id="dns" style="min-height:44px">Speichern</button></div>
+<p class="note" style="margin-bottom:0">Schätzung: Fragen, die du durchgegangen bist und nicht screenshotten musstest, zählen als gekonnt. Deine Lücken zählen erst, wenn sie hier sitzen. „Prüfungsbereit“ heißt: mindestens 95 % und die letzten 3 Probeprüfungen bestanden.</p></div>
 <div class="panel"><div class="goal"><div><h3 style="margin:0">Tagesziel</h3><span class="chip">${st?`Serie: ${st} ${st===1?'Tag':'Tage'}`:'Starte deine Serie'}</span></div><b>${td}/${g}</b></div><div class="pb"><i style="width:${Math.min(100,td/g*100)}%"></i></div>
-${dl!==null&&dl>0&&op?`<p class="note" style="margin:8px 0 0">Damit du rechtzeitig fertig wirst: ca. ${Math.ceil(op*GOAL/dl)} Antworten pro Tag.</p>`:''}</div>
+${perDay&&(perDay[0]||perDay[1])?`<p class="note" style="margin:8px 0 0">Damit du bis zur Prüfung fertig wirst, brauchst du pro Tag ca. ${perDay[0]?`${perDay[0]} neue Fragen in der Fahrschul-App`:''}${perDay[0]&&perDay[1]?' + ':''}${perDay[1]?`${perDay[1]} Antworten hier`:''}.</p>`:''}</div>
 <div class="btns">
-<button class="b p" id="learn" ${op?'':'disabled'}>Weiterlernen<small>${op?`${Math.min(15,op)} Fragen`:l.length?'alles sitzt!':'noch keine Fragen'}</small></button>
+<button class="b p" id="learn" ${P.op?'':'disabled'}>Weiterlernen<small>${P.op?`${Math.min(15,P.op)} ${P.op===1?"Frage":"Fragen"}`:l.length?'alles sitzt!':'noch keine Fragen'}</small></button>
 <div class="row2"><button class="b r" id="exam">Prüfung<small>simulieren</small></button><button class="b y" id="add">Fotos<small>hinzufügen</small></button></div>
 </div>
-<div class="panel"><h3>Lernstand</h3>${amp(l)}${legend(c)}</div>
+<div class="panel"><h3>Deine Lücken</h3>${amp(l)}${legend(P.c)}</div>
 ${!S.set.date?`<div class="panel"><h3>Wann ist deine Prüfung?</h3><div class="split"><input class="in" type="date" id="dt"><button class="b p c" id="dts">Speichern</button></div></div>`:''}`);
 $('#learn').onclick=()=>start(pick(open(l),15));
 $('#exam').onclick=()=>startExam();
 $('#add').onclick=()=>fileIn.click();
+$('#dns').onclick=()=>{const v=parseInt($('#dn').value,10);if(!isNaN(v)){S.set.done=Math.max(0,Math.min(P.tot,v));save();home()}};
 if($('#dts'))$('#dts').onclick=()=>{const v=$('#dt').value;if(v){S.set.date=v;save();home()}}}
 // ---------- Lernen ----------
 function learnTab(){
@@ -382,6 +400,7 @@ shell('qs',head('Fragen')+`
 <div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen und alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus.</div>
 <div class="panel"><h3>Einstellungen</h3>
 <div class="set"><span>Prüfungstermin</span><input class="in" type="date" id="dt" value="${esc(S.set.date)}"></div>
+<div class="set"><span>Fragen im Katalog (gesamt)</span><input class="in" type="number" inputmode="numeric" id="tt" style="width:110px" value="${S.set.total||1286}"></div>
 <div class="set"><span>Tagesziel (Antworten)</span><select id="gl">${[20,30,50,80,100,150,200].map(v=>`<option ${v===S.set.goal?'selected':''}>${v}</option>`).join('')}</select></div>
 </div>
 <div class="panel"><h3>Sichern</h3><p class="note" style="margin-top:0">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
@@ -392,6 +411,7 @@ shell('qs',head('Fragen')+`
 $('#add').onclick=()=>fileIn.click();if($('#list'))$('#list').onclick=list;
 $('#dt').onchange=e=>{S.set.date=e.target.value;save()};
 $('#gl').onchange=e=>{S.set.goal=+e.target.value;save()};
+$('#tt').onchange=e=>{const v=parseInt(e.target.value,10);if(v>0){S.set.total=v;save()}};
 $('#exp').onclick=exportBk;$('#imp').onclick=()=>bkIn.click();
 $('#rs').onclick=()=>$('#cf').classList.add('show');$('#rsn').onclick=()=>$('#cf').classList.remove('show');
 $('#rsy').onclick=()=>{S.c={};S.ex=[];S.log={};S.fav={};save();qsTab()}}
