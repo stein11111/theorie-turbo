@@ -450,23 +450,29 @@ lines.sort((a,b)=>a.y0-b.y0);
 const all=lines.map(l=>l.t).join('\n');
 let nr=(all.match(/\b\d\.\d{1,2}\.\d{1,2}[-–]\d{3}(?:[-–][A-Z])?\b/)||[])[0]||'';
 let fp=+((all.match(/(\d)\s*(?:Fehler)?[- ]?Punkt/i)||[])[1]||0);if(!(fp>=2&&fp<=5))fp=3;
-lines=lines.filter(l=>l.y0>h*.06&&!JUNK.test(l.t.replace(/[.:!]$/,''))&&!/^\d\.\d{1,2}\.\d{1,2}/.test(l.t)&&!/(fehler)?punkte?$/i.test(l.t)&&l.t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g,'').length>=2);
+const fbI=lines.findIndex(l=>/deine antwort|musterl(ö|o)sung|leider falsch|ist richtig|richtig beantwortet/i.test(l.t));if(fbI>0)lines=lines.slice(0,fbI);
+lines=lines.filter(l=>l.y0>h*.06&&!/\d\.\d{1,2}\.\d{1,2}[-–]\d{3}/.test(l.t)&&!/^\d\s*(fehler)?punkte?\b/i.test(l.t)&&!JUNK.test(l.t.replace(/[.:!]$/,''))&&!/^\d\.\d{1,2}\.\d{1,2}/.test(l.t)&&!/(fehler)?punkte?$/i.test(l.t)&&l.t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g,'').length>=2);
 const lh=lines.length?lines.map(l=>l.y1-l.y0).sort((a,b)=>a-b)[lines.length>>1]:20;
 let qi=lines.findIndex(l=>/\?/.test(l.t));if(qi<0)qi=lines.findIndex(l=>/:\s*$/.test(l.t));if(qi<0)qi=0;
 const qLines=lines.slice(0,qi+1),rest=lines.slice(qi+1);
 let qs=0;for(let i=qLines.length-1;i>0;i--)if(qLines[i].y0-qLines[i-1].y1>lh*1.6){qs=i;break}
 const qText=qLines.slice(qs).map(l=>l.t).join(' ').replace(/\s+/g,' ').trim();
 const qBottom=qLines.length?qLines[qLines.length-1].y1:0;
-const groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75&&Math.abs(l.x0-g.x0)<lh*3){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
+const groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
 let img='';const firstA=groups[0]?groups[0].y0:0;
 if(groups.length&&firstA-qBottom>h*.12){const y0=qBottom+lh*.4,y1=firstA-lh*.4;img=crop(cv,0,y0,w,y1-y0)}
 const green=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0);for(let y=a;y<b;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2];tot++;if(gg>90&&gg>r*1.35&&gg>bb*1.15)g++}return tot?g/tot:0};
-let ans=groups.slice(0,6).map(g=>{const gr=green(g.y0-lh*.6,g.y1+lh*.6);return{t:cleanA(g.t),gr}});
-const mx=Math.max(0,...ans.map(a=>a.gr)),found=mx>.004;
+// Musterlösung als hellgrau gefülltes Kästchen links (Fahrschul-App), sonst grün
+const grey=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xe=w*.14;for(let y=a;y<b;y+=2)for(let x=0;x<xe;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2],M=Math.max(r,gg,bb),m=Math.min(r,gg,bb),l=(r+gg+bb)/3;tot++;if(l>120&&l<215&&M-m<45&&bb>=r)g++}return tot?g/tot:0};
+let ans=groups.slice(0,6).map(g=>({t:cleanA(g.t),gr:green(g.y0-lh*.6,g.y1+lh*.6),gy:grey(g.y0-lh*.8,g.y1+lh*.8)}));
+const mg=Math.max(0,...ans.map(a=>a.gy)),useGrey=mg>.15;
+if(useGrey)ans.forEach(a=>a.gr=a.gy);
+const mx=Math.max(0,...ans.map(a=>a.gr)),found=useGrey||mx>.004;
 let num=null;const numA=ans.find(a=>/^[\d.,]+\s*(m|km\/h|km|jahre?|promille|‰|mm|cm|%|t|kg|sekunden|s|minuten|monate)\b\.?$/i.test(a.t));
 if(numA&&ans.length<=2){const m=numA.t.match(/^([\d.,]+)\s*(.+)$/);num={n:parseFloat(m[1].replace(',','.')),u:m[2].replace(/\.$/,'')}}
 const shot=crop(cv,0,0,w,h,640);
-return{q:qText,nr,fp,t:guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*.3)?1:0])}}
+const nt={1:'g',2:'v',3:'vf',4:'z',5:'w',6:'t',7:'t',8:'e'}[(nr.match(/^\d\.(\d)/)||[])[1]];
+return{q:qText,nr,fp,t:nt||guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*(useGrey?.6:.3))?1:0])}}
 function crop(cv,x,y,w,h,maxW=900){const s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;I={queue:fs,i:0,added:0,dup:0};nextShot()};
 async function nextShot(){
