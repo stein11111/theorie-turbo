@@ -208,7 +208,7 @@ function go(tab){clearInterval(timer);R=null;C=null;E=null;S.tab=tab;save();({ho
 const home$=()=>go(S.tab||'home');
 // ---------- Start ----------
 function prep(){
-const tot=S.set.total||1286,gaps=Q.length,done=Math.min(tot,Math.max(S.set.done||0,gaps)),c=counts(Q),op=open(Q).length;
+const tot=S.set.total||1168,gaps=Q.length,done=Math.min(tot,Math.max(S.set.done||0,gaps)),c=counts(Q),op=open(Q).length;
 const known=Math.max(0,done-gaps)+c.g+.5*c.y,cov=Math.min(100,Math.round(known/tot*100));
 const ex5=S.ex.slice(-5),p5=ex5.filter(e=>e.ok).length,last3=S.ex.length>=3&&S.ex.slice(-3).every(e=>e.ok);
 let lv;if(cov>=95&&last3)lv=['Prüfungsbereit','var(--ok)'];else if(cov>=85)lv=['Fast bereit','var(--ok)'];else if(cov>=60)lv=['Auf gutem Weg','var(--yel)'];else if(cov>=25)lv=['Mittendrin','var(--yel)'];else lv=['Am Anfang','var(--red)'];
@@ -401,7 +401,7 @@ shell('qs',head('Fragen')+`
 <div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen und alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus.</div>
 <div class="panel"><h3>Einstellungen</h3>
 <div class="set"><span>Prüfungstermin</span><input class="in" type="date" id="dt" value="${esc(S.set.date)}"></div>
-<div class="set"><span>Fragen im Katalog (gesamt)</span><input class="in" type="number" inputmode="numeric" id="tt" style="width:110px" value="${S.set.total||1286}"></div>
+<div class="set"><span>Fragen im Katalog (gesamt)</span><input class="in" type="number" inputmode="numeric" id="tt" style="width:110px" value="${S.set.total||1168}"></div>
 <div class="set"><span>Tagesziel (Antworten)</span><select id="gl">${[20,30,50,80,100,150,200].map(v=>`<option ${v===S.set.goal?'selected':''}>${v}</option>`).join('')}</select></div>
 </div>
 <div class="panel"><h3>Sichern</h3><p class="note" style="margin-top:0">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
@@ -462,7 +462,7 @@ lines.sort((a,b)=>a.y0-b.y0);
 const all=lines.map(l=>l.t).join('\n');
 let nr=(all.match(/\b\d\.\d{1,2}\.\d{1,2}[-–]\d{3}(?:[-–][A-Z])?\b/)||[])[0]||'';
 let fp=+((all.match(/(\d)\s*(?:Fehler)?[- ]?Punkt/i)||[])[1]||0);if(!(fp>=2&&fp<=5))fp=3;
-const fbI=lines.findIndex(l=>/deine antwort|musterl(ö|o)sung|leider falsch|ist richtig|richtig beantwortet/i.test(l.t));if(fbI>0)lines=lines.slice(0,fbI);
+const fbI=lines.findIndex(l=>/deine antwort|musterl(ö|o)sung|leider falsch|antwort ist richtig|richtig beantwortet/i.test(l.t));if(fbI>0)lines=lines.slice(0,fbI);
 lines=lines.filter(l=>l.y0>h*.06&&!/\d\.\d{1,2}\.\d{1,2}[-–]\d{3}/.test(l.t)&&!/^\d\s*(fehler)?punkte?\b/i.test(l.t)&&!JUNK.test(l.t.replace(/[.:!]$/,''))&&!/^\d\.\d{1,2}\.\d{1,2}/.test(l.t)&&!/(fehler)?punkte?$/i.test(l.t)&&l.t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g,'').length>=2);
 const lh=lines.length?lines.map(l=>l.y1-l.y0).sort((a,b)=>a-b)[lines.length>>1]:20;
 let qi=lines.findIndex(l=>/\?/.test(l.t));if(qi<0)qi=lines.findIndex(l=>/:\s*$/.test(l.t));if(qi<0)qi=0;
@@ -470,23 +470,30 @@ const qLines=lines.slice(0,qi+1),rest=lines.slice(qi+1);
 let qs=0;for(let i=qLines.length-1;i>0;i--)if(qLines[i].y0-qLines[i-1].y1>lh*1.6){qs=i;break}
 const qText=qLines.slice(qs).map(l=>l.t).join(' ').replace(/\s+/g,' ').trim();
 const qBottom=qLines.length?qLines[qLines.length-1].y1:0;
-const groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
+let groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
+// Schnipsel aus dem Bild (z. B. Tacho-Zahlen) sind keine Antworten
+groups=groups.filter(g=>/[A-Za-zÄÖÜäöüß]{3,}/.test(g.t)||/^[\d.,]+\s*\S+$/.test(g.t.trim()));
 let img='';const firstA=groups[0]?groups[0].y0:0;
-if(groups.length&&firstA-qBottom>h*.12){const y0=qBottom+lh*.4,y1=firstA-lh*.4;img=crop(cv,0,y0,w,y1-y0)}
+if(groups.length&&firstA-qBottom>h*.12){
+// Bildgrenzen genau finden: Zeilen, die sich deutlich vom Hintergrund abheben
+const by=Math.round(qBottom+lh*.3),bi=(by*w+(w*.02|0))*4,bg=[px[bi],px[bi+1],px[bi+2]];
+const isPic=y=>{let d=0,t=0;for(let x=0;x<w;x+=6){const i=(y*w+x)*4;t++;if(Math.abs(px[i]-bg[0])+Math.abs(px[i+1]-bg[1])+Math.abs(px[i+2]-bg[2])>45)d++}return d/t>.5};
+let y0=Math.round(qBottom+lh*.3),y1=Math.round(firstA-lh*1.6);while(y0<y1&&!isPic(y0))y0++;while(y1>y0&&!isPic(y1))y1--;
+if(y1-y0>h*.05)img=crop(cv,0,y0,w,y1-y0+1)}
 const green=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0);for(let y=a;y<b;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2];tot++;if(gg>90&&gg>r*1.35&&gg>bb*1.15)g++}return tot?g/tot:0};
 // Musterlösung als hellgrau gefülltes Kästchen links (Fahrschul-App), sonst grün
-const grey=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xe=w*.14;for(let y=a;y<b;y+=2)for(let x=0;x<xe;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2],M=Math.max(r,gg,bb),m=Math.min(r,gg,bb),l=(r+gg+bb)/3;tot++;if(l>120&&l<215&&M-m<45&&bb-r>=10)g++}return tot?g/tot:0};
+const grey=(y0,y1)=>{let rows=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xe=w*.14|0;for(let y=a;y<b;y++){let g=0,t=0;for(let x=0;x<xe;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2],M=Math.max(r,gg,bb),m=Math.min(r,gg,bb),l=(r+gg+bb)/3;t++;if(l>120&&l<215&&M-m<45&&bb-r>=10)g++}if(g/t>.3)rows++}return rows/lh};
 // dein Kreuz: dunkel gefülltes Kästchen rechts neben der Lösungsspalte
-const dark=(y0,y1)=>{let d=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xs=w*.14|0,xe=w*.3;for(let y=a;y<b;y+=2)for(let x=xs;x<xe;x+=2){const i=(y*w+x)*4;tot++;if(px[i]+px[i+1]+px[i+2]<210)d++}return tot?d/tot:0};
+const dark=(y0,y1)=>{let rows=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0),xs=w*.14|0,xe=w*.3|0;for(let y=a;y<b;y++){let d=0,t=0;for(let x=xs;x<xe;x+=2){const i=(y*w+x)*4;t++;if(px[i]+px[i+1]+px[i+2]<210)d++}if(d/t>.3)rows++}return rows/lh};
 let ans=groups.slice(0,6).map(g=>({t:cleanA(g.t),gr:green(g.y0-lh*.6,g.y1+lh*.6),gy:grey(g.y0-lh*.8,g.y1+lh*.8),dk:dark(g.y0-lh*.8,g.y1+lh*.8)}));
-const mg=Math.max(0,...ans.map(a=>a.gy)),useGrey=mg>.12;
+const mg=Math.max(0,...ans.map(a=>a.gy)),useGrey=mg>.8;
 if(useGrey)ans.forEach(a=>a.gr=a.gy);
 const mx=Math.max(0,...ans.map(a=>a.gr)),found=useGrey||mx>.004;
 let num=null;const numA=ans.find(a=>/^[\d.,]+\s*(m|km\/h|km|jahre?|promille|‰|mm|cm|%|t|kg|sekunden|s|minuten|monate)\b\.?$/i.test(a.t));
 if(numA&&ans.length<=2){const m=numA.t.match(/^([\d.,]+)\s*(.+)$/);num={n:parseFloat(m[1].replace(',','.')),u:m[2].replace(/\.$/,'')}}
 const shot=crop(cv,0,0,w,h,640);
 const nt={1:'g',2:'v',3:'vf',4:'z',5:'w',6:'t',7:'t',8:'e'}[(nr.match(/^\d\.(\d)/)||[])[1]];
-return{q:qText,nr,fp,t:nt||guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*(useGrey?.6:.3))?1:0,useGrey&&a.dk>.33?1:0])}}
+return{q:qText,nr,fp,t:nt||guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,num,found,a:num?null:ans.map(a=>[a.t,found&&a.gr>Math.max(.003,mx*(useGrey?.6:.3))?1:0,useGrey&&a.dk>Math.max(1.1,Math.max(...ans.map(x=>x.dk))*.6)?1:0])}}
 function crop(cv,x,y,w,h,maxW=900){const s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;I={queue:fs,i:0,added:0,dup:0};nextShot()};
 async function nextShot(){
