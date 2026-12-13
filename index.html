@@ -16,48 +16,73 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: knapp, motivierend, wie ein guter Fahrlehrer
-   IDEA: die Straße – Asphalt, Fahrbahnmarkierung, Verkehrsschilder
-   PICTURE: eine Straße, auf der dein Auto Richtung Ziel fährt = alle Lücken geschlossen
+   IDEA: eine eigene Fahrschul-App – Asphalt, Fahrbahnmarkierung, Verkehrsschilder
+   PICTURE: Straße mit Auto Richtung Ziel = Prüfungsreife; Ampel-Lernstand
    COLOUR/TYPE: Asphalt, Markierungsgelb, Schilderblau/-rot; Barlow (DIN-artig)
-   LAYOUT: eine Spalte, Daumen-freundlich, große Knöpfe */
+   LAYOUT: Tab-Leiste unten wie eine echte App, eine Spalte, große Knöpfe */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f2ec,#16191c);--card:light-dark(#fff,#21262b);--ink:light-dark(#15181b,#eef0f2);--mut:light-dark(#5d646b,#9aa3ab);
---line:light-dark(#dcdad2,#323940);--blue:#0a5fb4;--red:#d7261e;--yel:#f5c400;--ok:#1d8a4a;--asph:#2b3036}
+--line:light-dark(#dcdad2,#323940);--blue:#0a5fb4;--red:#d7261e;--yel:#f5c400;--ok:#1d8a4a;--asph:#2b3036;--new:light-dark(#c9c6bc,#454d55)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .wrap{max-width:680px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.hn .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .brand{font:700 22px "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:center}
 .brand i{display:inline-block;width:22px;height:22px;background:var(--yel);transform:rotate(45deg);border:3px solid #fff;outline:1px solid var(--line);border-radius:2px}
 .chip{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:3px 10px;border-radius:99px;white-space:nowrap}
-.hero{background:var(--asph);color:#fff;border-radius:18px;overflow:hidden;margin-bottom:16px}
-.hero .txt{padding:20px 20px 6px}.hero .big{font-size:clamp(48px,14vw,72px)}.hero p{margin:4px 0 0;color:#c9d0d6}
-.road{display:block;width:100%;height:110px}
-.btns{display:grid;gap:10px;margin-bottom:22px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{background:var(--asph);color:#fff;border-radius:18px;overflow:hidden;margin-bottom:14px}
+.hero .txt{padding:18px 20px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hero .big{font-size:clamp(48px,14vw,72px)}.hero p{margin:4px 0 0;color:#c9d0d6}
+.cd{text-align:right}.cd b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--yel)}.cd span{font-size:14px;color:#c9d0d6}
+.road{display:block;width:100%;height:100px}
+.btns{display:grid;gap:10px;margin-bottom:18px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 .b{min-height:56px;border-radius:14px;padding:12px 18px;font-weight:600;font-size:17px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line)}
 .b small{font-weight:400;color:var(--mut);font-size:14px}
 .b.p{background:var(--blue);color:#fff;border-color:var(--blue)}.b.p small{color:#cfe2f7}
 .b.r{background:var(--red);color:#fff;border-color:var(--red)}.b.r small{color:#ffd9d6}
 .b.y{background:var(--yel);color:#111;border-color:var(--yel)}.b.y small{color:#3d3500}
+.b.c{justify-content:center}
 .b:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-h2{font-size:26px;margin:26px 0 10px}
+h2{font-size:26px;margin:24px 0 10px}
 .tl{display:grid;gap:8px}
-.t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.t{display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
 .t b{font-weight:600}.t span{color:var(--mut);font-size:14px;white-space:nowrap}
-.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.amp{grid-column:1/-1;display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--new)}.amp i{display:block;height:100%}
+.ag{background:var(--ok)}.ay{background:var(--yel)}.ar{background:var(--red)}.an{background:var(--new)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-top:10px}.leg span{display:flex;align-items:center;gap:6px;white-space:nowrap}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font:700 20px "Barlow Condensed",sans-serif}
+.goal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.goal b{font:700 28px "Barlow Condensed",sans-serif}
+.pb{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tile b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}.tile span{font-size:14px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{min-height:40px;border-radius:9px;font-size:15px;font-weight:600;color:var(--mut);background:none}.seg button.on{background:var(--asph);color:#fff}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px}.days i{display:block;border-radius:4px 4px 0 0;min-height:2px}
+.days span{font-size:11px;color:var(--mut);text-align:center}
 .note{font-size:14px;color:var(--mut);margin-top:10px}
-.rule{background:var(--card);border-left:5px solid var(--yel);padding:12px 14px;border-radius:10px;font-size:15px}
+.rule{background:var(--card);border-left:5px solid var(--yel);padding:12px 14px;border-radius:10px;font-size:15px;margin-bottom:14px}
 .warn{background:light-dark(#fff6d6,#3a3214);border-left:5px solid var(--yel);padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
+/* Tab-Leiste */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:light-dark(#fffffff2,#1d2125f2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.nav[hidden]{display:none}
+.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-size:12px;font-weight:600;color:var(--mut);border-radius:10px}
+.nav svg{width:26px;height:26px}.nav button.on{color:var(--blue)}
+/* Quiz */
 .qh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .x{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;flex:none}
+.star{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;flex:none;color:var(--mut)}.star.on{color:#c99a00;border-color:var(--yel)}
 .prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .fp{background:var(--yel);color:#111;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap}
 .qt{font-size:21px;font-weight:600;line-height:1.35;margin:0 0 14px;white-space:pre-line}
 .pic{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:0 0 14px;background:#0002}
+.sign{display:block;width:110px;height:110px;margin:0 0 14px}
 .opts{display:grid;gap:10px}
 .o{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:56px;font-size:17px}
 .o .bx{flex:none;width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;margin-top:1px;display:grid;place-items:center;font-size:15px;color:#fff}
@@ -78,6 +103,24 @@ h2{font-size:26px;margin:26px 0 10px}
 .wl{display:grid;gap:10px}.wl .ex{margin:0}
 .conf{display:none;gap:8px;margin-top:8px}.conf.show{display:flex}
 .lnk{background:none;color:var(--mut);text-decoration:underline;padding:10px 0;font-size:14px}
+/* Prüfung */
+.eh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tm{font:700 22px "Barlow Condensed",sans-serif;flex:1;text-align:center;white-space:nowrap}
+.sub{min-height:44px;border-radius:12px;background:var(--red);color:#fff;font-weight:600;padding:0 14px}
+.grid{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;scroll-snap-type:x proximity}
+.grid button{flex:none;width:40px;height:40px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-weight:600;font-size:15px;position:relative;scroll-snap-align:center}
+.grid button.a{background:var(--asph);color:#fff;border-color:var(--asph)}
+.grid button.cur{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.grid button.f::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid var(--bg)}
+.enav{position:sticky;bottom:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:18px}
+.enav button{min-height:56px;border-radius:14px;font-weight:600;font-size:17px;background:var(--card);border:1px solid var(--line)}
+.enav .nx{background:var(--blue);color:#fff;border-color:var(--blue)}
+.enav .fl{padding:0 14px}.enav .fl.on{background:var(--yel);color:#111;border-color:var(--yel)}
+details.rv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+details.rv summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv summary em{font-style:normal;flex:none;font-size:14px;font-weight:700}
+details.rv ul{padding-left:0;list-style:none;margin:10px 0 0}details.rv li{padding:4px 0}
 /* Karteikarte */
 .fc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;min-height:260px;cursor:pointer}
 .fc .sol{border-top:2px dashed var(--line);margin-top:14px;padding-top:14px}
@@ -100,105 +143,139 @@ textarea{min-height:84px;resize:vertical}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
 .li img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#0002}.li p{margin:0;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.set:first-of-type{border-top:0}
+.set .in,.set select{width:auto;min-height:44px}
+.sw{width:56px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:var(--ok)}.sw.on::after{left:27px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><p>Lade …</p></div>
+<nav class="nav" id="nav" hidden></nav>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="bk" accept="application/json,.json" hidden>
+<script src="basis.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
 const T={g:'Gefahrenlehre',v:'Verhalten im Verkehr',vf:'Vorfahrt & Vorrang',z:'Verkehrszeichen',w:'Umweltschutz',t:'Technik & Betrieb',e:'Eignung, Alkohol & Probezeit'};
-const KEY='theorie-turbo-luecken-v1',GOAL=3,app=document.getElementById('app'),fileIn=document.getElementById('file'),bkIn=document.getElementById('bk');
+const KEY='theorie-turbo-luecken-v1',GOAL=3,app=document.getElementById('app'),nav=document.getElementById('nav'),fileIn=document.getElementById('file'),bkIn=document.getElementById('bk');
 const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// ---------- Speicher: Fragen in IndexedDB, Fortschritt in localStorage ----------
+const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// ---------- Grundregeln (eingebaut) ----------
+const TM={g:'g',v:'vf',z:'z',s:'v',u:'v',h:'v',a:'e',t:'t',w:'w',b:'v',l:'t'};
+const B=(window.BRAW||[]).map((r,i)=>({id:'b'+i,src:'b',t:TM[r[0]]||'v',fp:r[1],q:r[2],a:r[3],e:r[4]||'',sign:r[5]||'',img:'',shot:''}));
+const SG=window.SG||{};
+const sign=k=>k&&SG[k]?`<svg class="sign" viewBox="0 0 100 100" role="img" aria-label="Verkehrszeichen">${SG[k]}</svg>`:'';
+// ---------- Speicher ----------
 const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('theorie-turbo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const st=db.transaction('kv',mode).objectStore('kv'),rq=fn(st);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}));
 let Q=[],S={c:{},ex:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.log=S.log||{};S.fav=S.fav||{};S.set=Object.assign({date:'',goal:50,basis:true},S.set||{});S.src=S.src||'all';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveQ=()=>idb('readwrite',st=>st.put(Q,'qs')).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const card=id=>S.c[id]||(S.c[id]={b:0,n:0,w:0});
 const sits=q=>(S.c[q.id]?.b||0)>=GOAL;
-const open=()=>Q.filter(q=>!sits(q));
-const N=()=>Q.length;
-function ready(){if(!N())return 0;let s=0;for(const q of Q)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*N())*100)}
-function pick(list,n){return list.map(q=>{const c=S.c[q.id]||{b:0,n:0,w:0};return[q,c.b*10-(c.n?0:3)-c.w*2+Math.random()*6]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
+const lvl=q=>{const c=S.c[q.id];if(!c||!c.n)return'n';if(c.b>=GOAL)return'g';if(c.b===0)return'r';return'y'};
+const pool=(src=S.src)=>src==='mine'?Q:src==='basis'?B:(S.set.basis?Q.concat(B):Q);
+const open=(l=pool())=>l.filter(q=>!sits(q));
+function ready(l=pool()){if(!l.length)return 0;let s=0;for(const q of l)s+=Math.min(S.c[q.id]?.b||0,GOAL);return Math.round(s/(GOAL*l.length)*100)}
+function pick(list,n){return list.map(q=>{const c=S.c[q.id]||{b:0,n:0,w:0};return[q,c.b*10-(c.n?0:3)-c.w*2+(q.src==='b'?2:0)+Math.random()*6]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
+function logA(right){const k=dkey(),l=S.log[k]||(S.log[k]=[0,0]);l[0]++;if(right)l[1]++}
+const today=()=>(S.log[dkey()]||[0,0])[0];
+function streak(){let n=0,d=new Date();if(!S.log[dkey(d)])d.setDate(d.getDate()-1);while(S.log[dkey(d)]&&S.log[dkey(d)][0]>0){n++;d.setDate(d.getDate()-1)}return n}
+function daysLeft(){if(!S.set.date)return null;const t=new Date(S.set.date+'T00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
+function counts(l){const c={g:0,y:0,r:0,n:0};for(const q of l)c[lvl(q)]++;return c}
+function amp(l){const c=counts(l),n=l.length||1;return `<div class="amp"><i class="ag" style="width:${c.g/n*100}%"></i><i class="ay" style="width:${c.y/n*100}%"></i><i class="ar" style="width:${c.r/n*100}%"></i></div>`}
+const legend=c=>`<div class="leg"><span><i class="ag"></i>${c.g} sicher</span><span><i class="ay"></i>${c.y} am Lernen</span><span><i class="ar"></i>${c.r} falsch</span><span><i class="an"></i>${c.n} neu</span></div>`;
 function road(p){const x=30+p/100*520;
 return `<svg class="road" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true"><rect width="600" height="110" fill="#2b3036"/><rect y="14" width="600" height="4" fill="#e9ecef"/><rect y="92" width="600" height="4" fill="#e9ecef"/>
 ${Array.from({length:15},(_,i)=>`<rect x="${i*42}" y="53" width="22" height="4" fill="${i*42<x?'#f5c400':'#6c757d'}"/>`).join('')}
 <rect x="566" y="14" width="10" height="82" fill="url(#ck)"/><defs><pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><rect x="5" y="5" width="5" height="5" fill="#fff"/></pattern></defs>
 <g transform="translate(${x-30},26)"><rect x="2" y="30" width="56" height="6" rx="3" fill="#0006"/><rect x="0" y="4" width="58" height="26" rx="8" fill="#0a5fb4"/><rect x="10" y="0" width="30" height="14" rx="5" fill="#0a5fb4"/><rect x="14" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="27" y="3" width="10" height="9" rx="2" fill="#bcd7f2"/><rect x="52" y="10" width="6" height="6" rx="2" fill="#f5c400"/><circle cx="14" cy="30" r="6" fill="#111"/><circle cx="44" cy="30" r="6" fill="#111"/></g></svg>`}
 const head=c=>`<div class="top"><div class="brand"><i></i>Theorie Turbo</div><span class="chip">${c}</span></div>`;
-// ---------- Startseite ----------
-let R=null;
+// ---------- Tabs ----------
+const IC={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',learn:'<path d="M4 5h7a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-5a2 2 0 00-2 2v13a2 2 0 012-2h5z"/>',exam:'<path d="M7 3h10v4H7zM5 7h14v14H5zM9 12l2 2 4-4"/>',stats:'<path d="M5 20V11M12 20V5M19 20v-6"/>',qs:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>'};
+const TABS=[['home','Start'],['learn','Lernen'],['exam','Prüfung'],['stats','Statistik'],['qs','Fragen']];
+let R=null,C=null,E=null,timer=0;
+const hideNav=()=>{nav.hidden=true;document.body.classList.remove('hn')};
+function shell(tab,html){
+app.innerHTML=html;nav.hidden=false;document.body.classList.add('hn');
+nav.innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg>${l}</button>`).join('');
+nav.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));scrollTo(0,0)}
+function go(tab){clearInterval(timer);R=null;C=null;E=null;S.tab=tab;save();({home,learn:learnTab,exam:examTab,stats:statsTab,qs:qsTab}[tab]||home)()}
+const home$=()=>go(S.tab||'home');
+// ---------- Start ----------
 function home(){
-R=null;const n=N(),r=ready(),done=Q.filter(sits).length,op=open().length;
-if(!n){app.innerHTML=head('Klasse B · meine Lücken')+`<section class="hero"><div class="txt"><div class="big">0 Fragen</div><p>Hier landen nur die Fragen, die du noch nicht kannst.</p></div>${road(0)}</section>
-<div class="btns"><button class="b y" id="add">Screenshots hinzufügen<small>aus deinen Fotos</small></button></div>
-<div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen, alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus und macht Karten draus.</div>
-<p class="note"><button class="lnk" id="imp" style="padding:0">Backup laden</button></p>`;
-$('#add').onclick=()=>fileIn.click();$('#imp').onclick=()=>bkIn.click();scrollTo(0,0);return}
-const used=Object.keys(T).filter(k=>Q.some(q=>q.t===k));
-const tops=used.map(k=>{const l=Q.filter(q=>q.t===k),ok=l.filter(sits).length;return `<button class="t" data-t="${k}"><b>${T[k]}</b><span>${ok}/${l.length} sitzen</span><div class="bar"><i style="width:${ok/l.length*100}%"></i></div></button>`}).join('');
-const ex=S.ex.slice(-5).reverse().map(e=>`<div class="t"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} Fehlerpunkte · ${esc(e.d)}</span></div>`).join('');
-app.innerHTML=head('Klasse B · meine Lücken')+`<section class="hero"><div class="txt"><div class="big">${r} %</div><p>${done} von ${n} Lücken geschlossen${op?` · noch ${op} offen`:' · alles sitzt!'}</p></div>${road(r)}</section>
+const l=pool(),r=ready(l),c=counts(l),dl=daysLeft(),td=today(),g=S.set.goal,st=streak(),op=open(l).length;
+shell('home',head('Klasse B')+`
+<section class="hero"><div class="txt"><div><div class="big">${r} %</div><p>prüfungsreif · ${c.g} von ${l.length} sicher</p></div>
+${dl!==null?`<div class="cd"><b>${dl>0?dl:dl===0?'Heute':'–'}</b><span>${dl>0?(dl===1?'Tag bis zur Prüfung':'Tage bis zur Prüfung'):dl===0?'ist Prüfung – viel Erfolg!':'Prüfung war'}</span></div>`:''}</div>${road(r)}</section>
+<div class="panel"><div class="goal"><div><h3 style="margin:0">Tagesziel</h3><span class="chip">${st?`Serie: ${st} ${st===1?'Tag':'Tage'}`:'Starte deine Serie'}</span></div><b>${td}/${g}</b></div><div class="pb"><i style="width:${Math.min(100,td/g*100)}%"></i></div>
+${dl!==null&&dl>0&&op?`<p class="note" style="margin:8px 0 0">Damit du rechtzeitig fertig wirst: ca. ${Math.ceil(op*GOAL/dl)} Antworten pro Tag.</p>`:''}</div>
 <div class="btns">
-<button class="b p" id="learn" ${op?'':'disabled'}>Quiz: Lücken lernen<small>${Math.min(15,op)} Fragen</small></button>
-<button class="b" id="cards">Karteikarten<small>schnell durchklicken</small></button>
-<div class="row2"><button class="b" id="all">Alle wiederholen</button><button class="b r" id="exam">Prüfung<small>${Math.min(30,n)} Fr.</small></button></div>
-<button class="b y" id="add">Screenshots hinzufügen<small>${n} Fragen drin</small></button>
+<button class="b p" id="learn" ${op?'':'disabled'}>Weiterlernen<small>${op?`${Math.min(15,op)} Fragen`:'alles sitzt!'}</small></button>
+<div class="row2"><button class="b r" id="exam">Prüfung<small>simulieren</small></button><button class="b y" id="add">Fotos<small>hinzufügen</small></button></div>
 </div>
-<div class="rule"><b>Wann sitzt eine Frage?</b> Wenn du sie ${GOAL}× hintereinander richtig hast. Falsch setzt sie auf 0 zurück. Prüfung: höchstens 10 Fehlerpunkte, und nicht zwei 5-Punkte-Fragen falsch.</div>
-${used.length>1?`<h2>Themen</h2><div class="tl">${tops}</div>`:''}
-${ex?`<h2>Letzte Prüfungen</h2><div class="tl">${ex}</div>`:''}
-<h2>Meine Fragen</h2><button class="b" id="list">Alle ${n} Fragen ansehen<small>bearbeiten, löschen</small></button>
-<p class="note">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
-<div class="row2"><button class="b" id="exp" style="min-height:48px">Backup speichern</button><button class="b" id="imp" style="min-height:48px">Backup laden</button></div>
-<button class="lnk" id="rs">Lernfortschritt zurücksetzen</button>
-<div class="conf" id="cf"><button class="b r" id="rsy" style="min-height:44px">Ja, zurücksetzen</button><button class="b" id="rsn" style="min-height:44px">Abbrechen</button></div>`;
-$('#learn').onclick=()=>start('learn',pick(open(),15));
-$('#cards').onclick=()=>{const o=open();startCards(pick(o.length?o:Q,30))};
-$('#all').onclick=()=>start('learn',pick(Q,20));
-$('#exam').onclick=()=>start('exam',shuf(Q).slice(0,30));
+<div class="panel"><h3>Lernstand</h3>${amp(l)}${legend(c)}</div>
+${!S.set.date?`<div class="panel"><h3>Wann ist deine Prüfung?</h3><div class="split"><input class="in" type="date" id="dt"><button class="b p c" id="dts">Speichern</button></div></div>`:''}`);
+$('#learn').onclick=()=>start(pick(open(l),15));
+$('#exam').onclick=()=>startExam();
 $('#add').onclick=()=>fileIn.click();
-$('#list').onclick=list;$('#exp').onclick=exportBk;$('#imp').onclick=()=>bkIn.click();
-$$('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,l=Q.filter(q=>q.t===k),o=l.filter(q=>!sits(q));start('learn',pick(o.length?o:l,15))});
-$('#rs').onclick=()=>$('#cf').classList.add('show');$('#rsn').onclick=()=>$('#cf').classList.remove('show');
-$('#rsy').onclick=()=>{S={c:{},ex:[]};save();home()};
-scrollTo(0,0)}
-// ---------- Quiz ----------
+if($('#dts'))$('#dts').onclick=()=>{const v=$('#dt').value;if(v){S.set.date=v;save();home()}}}
+// ---------- Lernen ----------
+function learnTab(){
+const l=pool(),c=counts(l),fav=l.filter(q=>S.fav[q.id]),wr=l.filter(q=>lvl(q)==='r');
+const used=Object.keys(T).filter(k=>l.some(q=>q.t===k));
+shell('learn',head('Lernen')+`
+<div class="seg">${[['all','Alle'],['mine','Meine Fotos'],['basis','Grundregeln']].map(([k,n])=>`<button data-s="${k}" class="${S.src===k?'on':''}">${n}</button>`).join('')}</div>
+${!l.length?`<div class="rule">${S.src==='mine'?'Noch keine eigenen Fragen. Füge im Tab „Fragen“ Screenshots hinzu.':'Keine Fragen in dieser Auswahl.'}</div>`:`
+<div class="panel"><h3>${l.length} Fragen · ${ready(l)} % prüfungsreif</h3>${amp(l)}${legend(c)}</div>
+<div class="btns">
+<button class="b p" id="sm" ${open(l).length?'':'disabled'}>Smart lernen<small>schwächste zuerst</small></button>
+<div class="row2"><button class="b" id="wr" ${wr.length?'':'disabled'}>Nur Fehler<small>${wr.length}</small></button><button class="b" id="fv" ${fav.length?'':'disabled'}>Markiert<small>${fav.length}</small></button></div>
+<div class="row2"><button class="b" id="nw" ${c.n?'':'disabled'}>Neue<small>${c.n}</small></button><button class="b" id="kk">Karteikarten</button></div>
+</div>
+<h2>Themen</h2><div class="tl">${used.map(k=>{const tl=l.filter(q=>q.t===k);return `<button class="t" data-t="${k}"><b>${T[k]}</b><span>${tl.filter(sits).length}/${tl.length}</span>${amp(tl)}</button>`}).join('')}</div>`}`);
+$$('[data-s]').forEach(b=>b.onclick=()=>{S.src=b.dataset.s;save();learnTab()});
+if(!l.length)return;
+$('#sm').onclick=()=>start(pick(open(l),15));
+$('#wr').onclick=()=>start(shuf(wr).slice(0,20));
+$('#fv').onclick=()=>start(shuf(fav).slice(0,30));
+$('#nw').onclick=()=>start(shuf(l.filter(q=>lvl(q)==='n')).slice(0,15));
+$('#kk').onclick=()=>{const o=open(l);startCards(pick(o.length?o:l,30))};
+$$('[data-t]').forEach(b=>b.onclick=()=>{const tl=l.filter(q=>q.t===b.dataset.t),o=open(tl);start(pick(o.length?o:tl,15))})}
+// ---------- Lern-Quiz ----------
 const isNum=q=>!Array.isArray(q.a);
 const sol=q=>isNum(q)?String(q.a.n).replace('.',',')+' '+esc(q.a.u):q.a.filter(x=>x[1]).map(x=>esc(x[0])).join(' · ');
-const pic=q=>q.img?`<img class="pic" src="${q.img}" alt="Bild zur Frage">`:'';
-function start(mode,list){if(!list.length)return;R={mode,list,i:0,ok:0,fp:0,five:0,wrong:[],re:{}};ask()}
+const pic=q=>sign(q.sign)+(q.img?`<img class="pic" src="${q.img}" alt="Bild zur Frage">`:'');
+const srcChip=q=>q.src==='b'?'<span class="chip">Grundregel</span>':(q.nr?`<span class="chip">${esc(q.nr)}</span>`:'');
+function start(list){if(!list.length)return;R={list,i:0,ok:0,wrong:[],re:{}};ask()}
 function ask(){
-const q=R.list[R.i],num=isNum(q);
+hideNav();const q=R.list[R.i],num=isNum(q);
 R.cur={q,num,sel:new Set(),done:false,order:num?[]:shuf(q.a.map((_,k)=>k))};
-app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${R.i/R.list.length*100}%"></i></div><span class="chip">${R.i+1}/${R.list.length}</span></div>
-<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${q.nr?`<span class="chip">${esc(q.nr)}</span>`:''}${R.mode==='exam'?'<span class="chip">Prüfung</span>':''}</div>
+app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${R.i/R.list.length*100}%"></i></div><span class="chip">${R.i+1}/${R.list.length}</span><button class="star ${S.fav[q.id]?'on':''}" id="st" aria-label="Markieren">★</button></div>
+<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${srcChip(q)}</div>
 ${pic(q)}<p class="qt">${esc(q.q)}</p>
 ${num?`<div class="num"><input id="ni" inputmode="decimal" autocomplete="off" placeholder="Zahl"><span>${esc(q.a.u)}</span></div>`:`<div class="opts">${R.cur.order.map(k=>`<button class="o" data-k="${k}"><span class="bx"></span><span>${esc(q.a[k][0])}</span></button>`).join('')}</div><p class="hint">Eine oder mehrere Antworten können richtig sein.</p>`}
 <div id="fb"></div><button class="go" id="go" disabled>Prüfen</button>`;
-$('#cl').onclick=()=>{R.mode==='exam'&&R.i>0?finish():home()};
+$('#cl').onclick=()=>R.i>0?finish():home$();
+$('#st').onclick=()=>{S.fav[q.id]?delete S.fav[q.id]:S.fav[q.id]=1;save();$('#st').classList.toggle('on')};
 $$('.o').forEach(b=>b.onclick=()=>toggle(b));
-const ni=$('#ni');if(ni){ni.oninput=()=>$('#go').disabled=!ni.value.trim()}
+const ni=$('#ni');if(ni)ni.oninput=()=>$('#go').disabled=!ni.value.trim();
 $('#go').onclick=()=>R.cur.done?next():check();
 scrollTo(0,0)}
 function toggle(b){if(R.cur.done)return;const k=+b.dataset.k;R.cur.sel.has(k)?R.cur.sel.delete(k):R.cur.sel.add(k);b.classList.toggle('on');$('#go').disabled=!R.cur.sel.size}
-function mark(q,right){const c=card(q.id);c.n++;if(right){c.b=Math.min(c.b+1,9)}else{c.b=0;c.w++}save();return c}
+function mark(q,right){const c=card(q.id);c.n++;if(right){c.b=Math.min(c.b+1,9)}else{c.b=0;c.w++}logA(right);save();return c}
+function isRight(q,a){if(isNum(q)){const v=parseFloat(String(a??'').replace(',','.'));return Math.abs(v-q.a.n)<1e-9}return q.a.every((x,k)=>!!x[1]===!!(a&&a.has(k)))}
 function check(){
-const {q,num,sel}=R.cur;let right;
-if(num){const v=parseFloat($('#ni').value.replace(',','.'));right=Math.abs(v-q.a.n)<1e-9}
-else right=q.a.every((a,k)=>!!a[1]===sel.has(k));
-const c=mark(q,right);if(right)R.ok++;else{R.fp+=q.fp;if(q.fp===5)R.five++;R.wrong.push(q)}
+const {q,num,sel}=R.cur,right=isRight(q,num?$('#ni').value:sel);
+const c=mark(q,right);if(right)R.ok++;else R.wrong.push(q);
 R.cur.done=true;
-if(R.mode==='exam'){next();return}
 if(!right&&(R.re[q.id]||0)<2){R.re[q.id]=(R.re[q.id]||0)+1;R.list.splice(Math.min(R.i+4,R.list.length),0,q)}
 if(!num)$$('.o').forEach(b=>{const k=+b.dataset.k,ok=q.a[k][1],on=sel.has(k);b.classList.remove('on');if(on)b.classList.add(ok?'good':'bad');else if(ok)b.classList.add('miss')});
 else $('#ni').disabled=true;
@@ -208,49 +285,139 @@ $('#fb').innerHTML=`<div class="ex ${right?'ok':'no'}"><b>${right?(st>=GOAL?'Ric
 const g=$('#go');g.textContent=R.i+1<R.list.length?'Weiter':'Auswerten';g.disabled=false}
 function next(){R.i++;R.i<R.list.length?ask():finish()}
 function finish(){
-const ex=R.mode==='exam',pass=R.fp<=10&&R.five<2;
-if(ex){S.ex.push({d:new Date().toLocaleDateString('de-DE'),fp:R.fp,ok:pass});S.ex=S.ex.slice(-20);save()}
-const wl=[...new Set(R.wrong)].map(q=>`<div class="ex no"><b style="font-size:16px;color:var(--ink)">${esc(q.q)}</b><span style="color:var(--ok);font-weight:600">${sol(q)}</span></div>`).join('');
-const att=R.ok+R.wrong.length,list=R.list;
-app.innerHTML=head(ex?'Prüfung':'Lernrunde')+`<div class="res" style="background:${ex?(pass?'var(--ok)':'var(--red)'):'var(--blue)'}"><div class="big">${ex?(pass?'Bestanden!':'Nicht bestanden'):`${R.ok} von ${att} richtig`}</div>
-<p>${ex?`${R.fp} Fehlerpunkte${R.five>=2?' · zwei 5-Punkte-Fragen falsch':''}${R.i<list.length?` · ${list.length-R.i} nicht beantwortet`:''}`:`${Q.filter(sits).length} von ${N()} Lücken geschlossen`}</p></div>
-<div class="btns"><button class="b p" id="again">${ex?'Neue Prüfung':'Nächste Runde'}</button><button class="b" id="hm">Zur Übersicht</button></div>
+hideNav();const wl=[...new Set(R.wrong)].map(q=>`<div class="ex no"><b style="font-size:16px;color:var(--ink)">${esc(q.q)}</b><span style="color:var(--ok);font-weight:600">${sol(q)}</span></div>`).join('');
+const att=R.ok+R.wrong.length,td=today(),g=S.set.goal;
+app.innerHTML=head('Lernrunde')+`<div class="res" style="background:var(--blue)"><div class="big">${R.ok} von ${att} richtig</div><p>Heute ${td}/${g} Antworten${td>=g?' · Tagesziel geschafft!':''} · ${ready()} % prüfungsreif</p></div>
+<div class="btns"><button class="b p" id="again">Nächste Runde<small>15 Fragen</small></button><button class="b" id="hm">Fertig</button></div>
 ${wl?`<h2>Das solltest du dir merken</h2><div class="wl">${wl}</div>`:''}`;
-$('#again').onclick=()=>{if(ex)start('exam',shuf(Q).slice(0,30));else{const o=open();o.length?start('learn',pick(o,15)):home()}};
-$('#hm').onclick=home;scrollTo(0,0)}
+$('#again').onclick=()=>{const o=open();o.length?start(pick(o,15)):home$()};
+$('#hm').onclick=home$;scrollTo(0,0)}
 // ---------- Karteikarten ----------
-let C=null;
 function startCards(list){if(!list.length)return;C={list,i:0,know:0};showCard()}
 function showCard(){
-const q=C.list[C.i];C.flip=false;
+hideNav();const q=C.list[C.i];C.flip=false;
 const back=isNum(q)?`<ul><li>${sol(q)}</li></ul>`:`<ul>${q.a.map(a=>`<li class="${a[1]?'':'f'}">${esc(a[0])}</li>`).join('')}</ul>`;
-app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${C.i/C.list.length*100}%"></i></div><span class="chip">${C.i+1}/${C.list.length}</span></div>
-<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span></div>
+app.innerHTML=`<div class="qh"><button class="x" id="cl" aria-label="Beenden">×</button><div class="prog"><i style="width:${C.i/C.list.length*100}%"></i></div><span class="chip">${C.i+1}/${C.list.length}</span><button class="star ${S.fav[q.id]?'on':''}" id="st" aria-label="Markieren">★</button></div>
+<div class="meta"><span class="chip">${T[q.t]||'Frage'}</span><span class="fp">${q.fp} Fehlerpunkte</span>${srcChip(q)}</div>
 <div class="fc" id="fc">${pic(q)}<p class="qt">${esc(q.q)}</p>${isNum(q)?'':`<ul style="padding-left:20px;margin:0">${q.a.map(a=>`<li>${esc(a[0])}</li>`).join('')}</ul>`}
 <div class="sol" id="sol" hidden><b>Richtig ist:</b>${back}${q.e?`<p class="hint">${esc(q.e)}</p>`:''}</div><p class="tap" id="tap">Antippen zum Umdrehen</p></div>
-<div class="row2" id="kn" style="margin-top:14px" hidden><button class="b r" id="no" style="justify-content:center">Nicht gewusst</button><button class="b p" id="yes" style="justify-content:center;background:var(--ok);border-color:var(--ok)">Gewusst</button></div>`;
-$('#cl').onclick=home;
+<div class="row2" id="kn" style="margin-top:14px" hidden><button class="b r c" id="no">Nicht gewusst</button><button class="b p c" id="yes" style="background:var(--ok);border-color:var(--ok)">Gewusst</button></div>`;
+$('#cl').onclick=home$;
+$('#st').onclick=e=>{e.stopPropagation();S.fav[q.id]?delete S.fav[q.id]:S.fav[q.id]=1;save();$('#st').classList.toggle('on')};
 $('#fc').onclick=()=>{if(C.flip)return;C.flip=true;$('#sol').hidden=false;$('#tap').hidden=true;$('#kn').hidden=false};
 $('#yes').onclick=()=>{mark(q,true);C.know++;nextCard()};
 $('#no').onclick=()=>{mark(q,false);if(!C.list.slice(C.i+1).includes(q))C.list.splice(Math.min(C.i+5,C.list.length),0,q);nextCard()};
 scrollTo(0,0)}
 function nextCard(){C.i++;if(C.i<C.list.length)return showCard();
-app.innerHTML=head('Karteikarten')+`<div class="res" style="background:var(--blue)"><div class="big">${C.know} gewusst</div><p>${Q.filter(sits).length} von ${N()} Lücken geschlossen</p></div>
-<div class="btns"><button class="b p" id="again">Weiter mit Karten</button><button class="b" id="hm">Zur Übersicht</button></div>`;
-$('#again').onclick=()=>{const o=open();startCards(pick(o.length?o:Q,30))};$('#hm').onclick=home;scrollTo(0,0)}
-// ---------- Fragenliste ----------
+app.innerHTML=head('Karteikarten')+`<div class="res" style="background:var(--blue)"><div class="big">${C.know} gewusst</div><p>${ready()} % prüfungsreif</p></div>
+<div class="btns"><button class="b p" id="again">Weiter mit Karten</button><button class="b" id="hm">Fertig</button></div>`;
+$('#again').onclick=()=>{const l=pool(),o=open(l);startCards(pick(o.length?o:l,30))};$('#hm').onclick=home$;scrollTo(0,0)}
+// ---------- Prüfung ----------
+function examTab(){
+const l=S.set.basis?Q.concat(B):Q,ex=S.ex.slice().reverse(),pass=S.ex.filter(e=>e.ok).length,last5=S.ex.slice(-5),p5=last5.filter(e=>e.ok).length;
+shell('exam',head('Prüfung')+`
+<div class="hero"><div class="txt"><div><div class="big">${S.ex.length?`${p5}/${last5.length}`:'Bereit?'}</div><p>${S.ex.length?'der letzten Prüfungen bestanden':'Mach deine erste Probeprüfung.'}</p></div></div>${road(last5.length?p5/last5.length*100:0)}</div>
+<div class="btns"><button class="b r" id="go1" ${l.length?'':'disabled'}>Prüfung starten<small>${Math.min(30,l.length)} Fragen</small></button></div>
+<div class="rule"><b>Wie in der echten Prüfung:</b> Du siehst die Lösung erst nach der Abgabe. Du kannst Fragen markieren und vor- und zurückspringen. Bestanden mit höchstens 10 Fehlerpunkten – zwei falsche 5-Punkte-Fragen bedeuten nicht bestanden.</div>
+${!S.set.basis&&Q.length<30?`<p class="note">Du hast erst ${Q.length} eigene Fragen. Schalte unter „Fragen“ die Grundregeln dazu, dann kommen volle 30 Fragen zusammen.</p>`:''}
+${ex.length?`<h2>Verlauf</h2><div class="tl">${ex.slice(0,15).map(e=>`<div class="t"><b style="color:${e.ok?'var(--ok)':'var(--red)'}">${e.ok?'Bestanden':'Nicht bestanden'}</b><span>${e.fp} FP · ${esc(e.d)}${e.s?` · ${Math.round(e.s/60)} Min`:''}</span></div>`).join('')}</div><p class="note">${pass} von ${S.ex.length} Probeprüfungen bestanden.</p>`:''}`);
+$('#go1').onclick=startExam}
+function startExam(){
+let l=S.set.basis?Q.concat(B):Q;if(!l.length)return go('exam');
+// eigene Fragen bevorzugen, schwache zuerst einmischen
+const mine=shuf(Q),rest=shuf(S.set.basis?B:[]);l=mine.concat(rest).slice(0,30);
+E={list:shuf(l),ans:[],flag:new Set(),i:0,t0:Date.now()};clearInterval(timer);timer=setInterval(tick,1000);showE()}
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function tick(){const el=document.getElementById('tm');if(el&&E)el.textContent=mmss(Math.floor((Date.now()-E.t0)/1000))}
+const answered=i=>{const a=E.ans[i];return a!=null&&(a instanceof Set?a.size>0:String(a).trim()!=='')};
+function showE(){
+hideNav();const q=E.list[E.i],num=isNum(q),a=E.ans[E.i];
+app.innerHTML=`<div class="eh"><button class="x" id="cl" aria-label="Abbrechen">×</button><div class="tm" id="tm">${mmss(Math.floor((Date.now()-E.t0)/1000))}</div><button class="sub" id="sb">Abgeben</button></div>
+<div class="conf" id="cf"><button class="b r c" id="cfy" style="flex:1;min-height:48px"></button><button class="b c" id="cfn" style="min-height:48px">Zurück</button></div>
+<div class="grid" id="gr">${E.list.map((_,i)=>`<button data-i="${i}" class="${answered(i)?'a':''} ${i===E.i?'cur':''} ${E.flag.has(i)?'f':''}">${i+1}</button>`).join('')}</div>
+<div class="meta"><span class="chip">Frage ${E.i+1} von ${E.list.length}</span><span class="fp">${q.fp} Fehlerpunkte</span></div>
+${pic(q)}<p class="qt">${esc(q.q)}</p>
+${num?`<div class="num"><input id="ni" inputmode="decimal" autocomplete="off" placeholder="Zahl" value="${esc(a??'')}"><span>${esc(q.a.u)}</span></div>`:`<div class="opts">${q.a.map((x,k)=>`<button class="o ${a&&a.has(k)?'on':''}" data-k="${k}"><span class="bx"></span><span>${esc(x[0])}</span></button>`).join('')}</div>`}
+<div class="enav"><button id="pv" ${E.i?'':'disabled'}>← Zurück</button><button class="fl ${E.flag.has(E.i)?'on':''}" id="fl" aria-label="Markieren">★</button><button class="nx" id="nx">${E.i+1<E.list.length?'Weiter →':'Zur Abgabe'}</button></div>`;
+const cur=$('#gr .cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
+$('#cl').onclick=()=>{const b=$('#cfy');b.textContent='Prüfung abbrechen';b.onclick=()=>go('exam');$('#cf').classList.add('show')};
+$('#cfn').onclick=()=>$('#cf').classList.remove('show');
+$('#sb').onclick=askSubmit;
+$$('#gr [data-i]').forEach(b=>b.onclick=()=>{E.i=+b.dataset.i;showE()});
+$$('.o').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,s=E.ans[E.i] instanceof Set?E.ans[E.i]:(E.ans[E.i]=new Set());s.has(k)?s.delete(k):s.add(k);b.classList.toggle('on');$(`#gr [data-i="${E.i}"]`).classList.toggle('a',s.size>0)});
+const ni=$('#ni');if(ni)ni.oninput=()=>{E.ans[E.i]=ni.value;$(`#gr [data-i="${E.i}"]`).classList.toggle('a',!!ni.value.trim())};
+$('#pv').onclick=()=>{E.i--;showE()};
+$('#fl').onclick=()=>{E.flag.has(E.i)?E.flag.delete(E.i):E.flag.add(E.i);showE()};
+$('#nx').onclick=()=>{if(E.i+1<E.list.length){E.i++;showE()}else askSubmit()};
+scrollTo(0,0)}
+function askSubmit(){const open=E.list.filter((_,i)=>!answered(i)).length,b=$('#cfy');
+b.textContent=open?`Trotzdem abgeben (${open} offen)`:`Jetzt abgeben${E.flag.size?` (${E.flag.size} markiert)`:''}`;b.onclick=submitE;$('#cf').classList.add('show');scrollTo(0,0)}
+function submitE(){
+clearInterval(timer);hideNav();
+const secs=Math.floor((Date.now()-E.t0)/1000);let fp=0,five=0;
+const res=E.list.map((q,i)=>{const r=isRight(q,E.ans[i]);if(!r){fp+=q.fp;if(q.fp===5)five++}if(answered(i))mark(q,r);return r});
+const pass=fp<=10&&five<2;
+S.ex.push({d:new Date().toLocaleDateString('de-DE'),fp,ok:pass,s:secs});S.ex=S.ex.slice(-50);save();
+const rv=E.list.map((q,i)=>{const a=E.ans[i],ok=res[i];
+const body=isNum(q)?`<ul><li>Deine Antwort: <b>${esc(a||'–')}</b></li><li style="color:var(--ok);font-weight:600">Richtig: ${sol(q)}</li></ul>`:
+`<ul>${q.a.map((x,k)=>{const on=a instanceof Set&&a.has(k);return `<li style="${x[1]?'color:var(--ok);font-weight:600':on?'color:var(--red)':'color:var(--mut)'}">${on?'☑':'☐'} ${esc(x[0])}${x[1]?' ✓':''}</li>`}).join('')}</ul>`;
+return `<details class="rv" ${ok?'':'open'}><summary><em style="color:${ok?'var(--ok)':'var(--red)'}">${i+1}. ${ok?'richtig':`−${q.fp}`}</em><span>${esc(q.q)}</span></summary>${pic(q)}${body}${q.e?`<p class="hint">${esc(q.e)}</p>`:''}</details>`}).join('');
+const nr=res.filter(x=>!x).length;
+app.innerHTML=head('Ergebnis')+`<div class="res" style="background:${pass?'var(--ok)':'var(--red)'}"><div class="big">${pass?'Bestanden!':'Nicht bestanden'}</div>
+<p>${fp} Fehlerpunkte · ${nr} von ${E.list.length} falsch · ${mmss(secs)} Min${five>=2?' · zwei 5-Punkte-Fragen falsch':''}</p></div>
+<div class="btns"><div class="row2"><button class="b r c" id="again">Neue Prüfung</button><button class="b c" id="hm">Fertig</button></div>${nr?`<button class="b p" id="tw">Fehler gleich üben<small>${nr} Fragen</small></button>`:''}</div>
+<h2>Auswertung</h2><div class="wl">${rv}</div>`;
+const wrong=E.list.filter((_,i)=>!res[i]);
+$('#again').onclick=startExam;$('#hm').onclick=()=>go('exam');if($('#tw'))$('#tw').onclick=()=>start(wrong);scrollTo(0,0)}
+// ---------- Statistik ----------
+function statsTab(){
+const l=pool('all'),c=counts(l);let tot=0,ok=0;for(const k in S.log){tot+=S.log[k][0];ok+=S.log[k][1]}
+const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=S.log[dkey(d)]||[0,0];days.push({d,v})}
+const mx=Math.max(S.set.goal,...days.map(x=>x.v[0])),pass=S.ex.filter(e=>e.ok).length;
+shell('stats',head('Statistik')+`
+<div class="tiles"><div class="tile"><b>${tot}</b><span>Antworten gesamt</span></div><div class="tile"><b>${tot?Math.round(ok/tot*100):0} %</b><span>richtig beantwortet</span></div>
+<div class="tile"><b>${streak()}</b><span>Tage Serie</span></div><div class="tile"><b>${pass}/${S.ex.length}</b><span>Prüfungen bestanden</span></div></div>
+<div class="panel"><h3>Letzte 14 Tage</h3><div class="days">${days.map(x=>`<div title="${x.v[0]} Antworten"><i class="ay" style="height:${(x.v[0]-x.v[1])/mx*100}%"></i><i class="ag" style="height:${x.v[1]/mx*100}%"></i><span>${x.d.getDate()}.</span></div>`).join('')}</div>
+<div class="leg"><span><i class="ag"></i>richtig</span><span><i class="ay"></i>falsch</span><span>Tagesziel: ${S.set.goal}</span></div></div>
+<div class="panel"><h3>Lernstand gesamt</h3>${amp(l)}${legend(c)}<p class="note">Eigene Fragen: ${Q.length} · Grundregeln: ${B.length}${S.set.basis?'':' (ausgeblendet)'}</p></div>
+${S.ex.length?`<div class="panel"><h3>Fehlerpunkte je Prüfung</h3><div class="days" style="grid-template-columns:repeat(${Math.min(14,S.ex.length)},minmax(0,1fr))">${S.ex.slice(-14).map((e,i)=>`<div><i class="${e.ok?'ag':'ar'}" style="height:${Math.min(100,Math.max(3,e.fp/30*100))}%"></i><span>${e.fp}</span></div>`).join('')}</div><p class="note">Grün = bestanden. Ziel: höchstens 10 Fehlerpunkte.</p></div>`:''}`)}
+// ---------- Fragen & Einstellungen ----------
+function qsTab(){
+const n=Q.length;
+shell('qs',head('Fragen')+`
+<div class="btns"><button class="b y" id="add">Screenshots hinzufügen<small>${n} eigene Fragen</small></button>${n?`<button class="b" id="list">Meine Fragen ansehen<small>bearbeiten, löschen</small></button>`:''}</div>
+<div class="rule"><b>So geht's:</b> In der App deiner Fahrschule jede Frage, die du nicht weißt, mit Lösung screenshotten (nach „Prüfen“). Hier auf „Screenshots hinzufügen“ tippen und alle auf einmal auswählen. Die App liest Frage, Antworten und Lösung selbst aus.</div>
+<div class="panel"><h3>Einstellungen</h3>
+<div class="set"><span>Prüfungstermin</span><input class="in" type="date" id="dt" value="${esc(S.set.date)}"></div>
+<div class="set"><span>Tagesziel (Antworten)</span><select id="gl">${[20,30,50,80,100,150,200].map(v=>`<option ${v===S.set.goal?'selected':''}>${v}</option>`).join('')}</select></div>
+<div class="set"><span>Grundregeln mitlernen<br><small style="color:var(--mut)">${B.length} eigene Übungsfragen zu allen Regeln</small></span><button class="sw ${S.set.basis?'on':''}" id="bs" aria-label="Grundregeln an/aus"></button></div>
+</div>
+<div class="panel"><h3>Sichern</h3><p class="note" style="margin-top:0">Fragen und Fortschritt sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
+<div class="row2"><button class="b c" id="exp" style="min-height:48px">Backup speichern</button><button class="b c" id="imp" style="min-height:48px">Backup laden</button></div>
+<button class="lnk" id="rs">Lernfortschritt zurücksetzen</button>
+<div class="conf" id="cf"><button class="b r c" id="rsy" style="min-height:44px">Ja, zurücksetzen</button><button class="b c" id="rsn" style="min-height:44px">Abbrechen</button></div></div>
+<p class="note">Grundregeln sind eigene Übungsfragen, nicht der amtliche Fragenkatalog. Deine Screenshots bleiben nur auf deinem Gerät.</p>`);
+$('#add').onclick=()=>fileIn.click();if($('#list'))$('#list').onclick=list;
+$('#dt').onchange=e=>{S.set.date=e.target.value;save()};
+$('#gl').onchange=e=>{S.set.goal=+e.target.value;save()};
+$('#bs').onclick=()=>{S.set.basis=!S.set.basis;save();qsTab()};
+$('#exp').onclick=exportBk;$('#imp').onclick=()=>bkIn.click();
+$('#rs').onclick=()=>$('#cf').classList.add('show');$('#rsn').onclick=()=>$('#cf').classList.remove('show');
+$('#rsy').onclick=()=>{S.c={};S.ex=[];S.log={};S.fav={};save();qsTab()}}
 function list(){
-app.innerHTML=head(N()+' Fragen')+`<div class="btns"><button class="b" id="bk">← Zurück</button></div><div class="tl">${Q.map((q,i)=>`<div class="li">${q.shot||q.img?`<img src="${q.img||q.shot}" alt="">`:'<span></span>'}<p>${esc(q.q)}</p><span style="display:flex;gap:6px"><button class="del" data-e="${i}" aria-label="Bearbeiten">✎</button><button class="del" data-d="${i}" aria-label="Löschen">🗑</button></span></div>`).join('')}</div>`;
-$('#bk').onclick=home;
-$$('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const q=Q[+b.dataset.d];Q.splice(+b.dataset.d,1);delete S.c[q.id];save();saveQ();list()}else{b.dataset.sure=1;b.textContent='Ja?';b.style.color='var(--red)'}});
+hideNav();app.innerHTML=head(Q.length+' Fragen')+`<div class="btns"><button class="b" id="bk">← Zurück</button></div><div class="tl">${Q.map((q,i)=>`<div class="li">${q.shot||q.img?`<img src="${q.img||q.shot}" alt="">`:'<span></span>'}<p>${esc(q.q)}</p><span style="display:flex;gap:6px"><button class="del" data-e="${i}" aria-label="Bearbeiten">✎</button><button class="del" data-d="${i}" aria-label="Löschen">🗑</button></span></div>`).join('')}</div>`;
+$('#bk').onclick=()=>go('qs');
+$$('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const q=Q[+b.dataset.d];Q.splice(+b.dataset.d,1);delete S.c[q.id];delete S.fav[q.id];save();saveQ();list()}else{b.dataset.sure=1;b.textContent='Ja?';b.style.color='var(--red)'}});
 $$('[data-e]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.e];D={...q,a:isNum(q)?q.a:q.a.map(x=>x.slice()),edit:true,shot:q.shot};I={queue:[],i:0,added:0,dup:0,edit:true};review()});
 scrollTo(0,0)}
 // ---------- Backup ----------
 function exportBk(){
-const blob=new Blob([JSON.stringify({v:1,Q,S})],{type:'application/json'}),a=document.createElement('a');
+const blob=new Blob([JSON.stringify({v:2,Q,S})],{type:'application/json'}),a=document.createElement('a');
 a.href=URL.createObjectURL(blob);a.download='theorie-turbo-backup-'+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.json';document.body.appendChild(a);a.click();a.remove()}
 bkIn.onchange=async()=>{const f=bkIn.files[0];bkIn.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.Q))throw 0;
-const have=new Set(Q.map(q=>q.id));for(const q of d.Q)if(!have.has(q.id))Q.push(q);if(d.S&&d.S.c)for(const k in d.S.c)if(!S.c[k])S.c[k]=d.S.c[k];save();await saveQ();home()}catch(e){app.insertAdjacentHTML('afterbegin','<div class="warn">Das Backup konnte nicht gelesen werden.</div>')}};
+const have=new Set(Q.map(q=>q.id));for(const q of d.Q)if(!have.has(q.id))Q.push(q);
+if(d.S){if(d.S.c)for(const k in d.S.c)if(!S.c[k])S.c[k]=d.S.c[k];if(d.S.log)for(const k in d.S.log)if(!S.log[k])S.log[k]=d.S.log[k];if(d.S.fav)Object.assign(S.fav,d.S.fav);if(Array.isArray(d.S.ex)&&!S.ex.length)S.ex=d.S.ex;if(d.S.set&&!S.set.date)S.set.date=d.S.set.date||''}
+save();await saveQ();go('qs')}catch(e){app.insertAdjacentHTML('afterbegin','<div class="warn">Das Backup konnte nicht gelesen werden.</div>')}};
 // ---------- Screenshot-Import ----------
 let W=null,D=null,I=null;
 const norm=s=>s.toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
@@ -273,7 +440,6 @@ async function analyse(file){
 const im=await loadImg(file),sc=Math.min(1,1300/im.naturalWidth),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
 const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,w,h);
 const px=cx.getImageData(0,0,w,h).data;
-// Für die Texterkennung: Graustufen, dunkle Screenshots invertieren
 let lum=0;for(let i=0;i<px.length;i+=40)lum+=px[i]*.3+px[i+1]*.59+px[i+2]*.11;lum/=px.length/40;
 const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');const od=ox.createImageData(w,h);
 for(let i=0;i<px.length;i+=4){let v=px[i]*.3+px[i+1]*.59+px[i+2]*.11;if(lum<128)v=255-v;od.data[i]=od.data[i+1]=od.data[i+2]=v;od.data[i+3]=255}
@@ -286,23 +452,17 @@ let nr=(all.match(/\b\d\.\d{1,2}\.\d{1,2}[-–]\d{3}(?:[-–][A-Z])?\b/)||[])[0]
 let fp=+((all.match(/(\d)\s*(?:Fehler)?[- ]?Punkt/i)||[])[1]||0);if(!(fp>=2&&fp<=5))fp=3;
 lines=lines.filter(l=>l.y0>h*.06&&!JUNK.test(l.t.replace(/[.:!]$/,''))&&!/^\d\.\d{1,2}\.\d{1,2}/.test(l.t)&&!/(fehler)?punkte?$/i.test(l.t)&&l.t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g,'').length>=2);
 const lh=lines.length?lines.map(l=>l.y1-l.y0).sort((a,b)=>a-b)[lines.length>>1]:20;
-// Frage = bis zur ersten Zeile mit ? (oder :)
-let qi=lines.findIndex(l=>/\?\s*$|\?/.test(l.t));if(qi<0)qi=lines.findIndex(l=>/:\s*$/.test(l.t));if(qi<0)qi=0;
+let qi=lines.findIndex(l=>/\?/.test(l.t));if(qi<0)qi=lines.findIndex(l=>/:\s*$/.test(l.t));if(qi<0)qi=0;
 const qLines=lines.slice(0,qi+1),rest=lines.slice(qi+1);
-// Frage beginnt nach der letzten großen Lücke vor dem ?
 let qs=0;for(let i=qLines.length-1;i>0;i--)if(qLines[i].y0-qLines[i-1].y1>lh*1.6){qs=i;break}
 const qText=qLines.slice(qs).map(l=>l.t).join(' ').replace(/\s+/g,' ').trim();
 const qBottom=qLines.length?qLines[qLines.length-1].y1:0;
-// Antworten: neue Antwort bei größerer Lücke
 const groups=[];for(const l of rest){const g=groups[groups.length-1];if(g&&l.y0-g.y1<lh*.75&&Math.abs(l.x0-g.x0)<lh*3){g.t+=' '+l.t;g.y1=l.y1;g.x1=Math.max(g.x1,l.x1)}else groups.push({...l})}
-// Bild zwischen Frage und erster Antwort?
 let img='';const firstA=groups[0]?groups[0].y0:0;
 if(groups.length&&firstA-qBottom>h*.12){const y0=qBottom+lh*.4,y1=firstA-lh*.4;img=crop(cv,0,y0,w,y1-y0)}
-// richtige Antworten über Farbe (grün) erkennen
 const green=(y0,y1)=>{let g=0,tot=0;const a=Math.max(0,y0|0),b=Math.min(h,y1|0);for(let y=a;y<b;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4,r=px[i],gg=px[i+1],bb=px[i+2];tot++;if(gg>90&&gg>r*1.35&&gg>bb*1.15)g++}return tot?g/tot:0};
 let ans=groups.slice(0,6).map(g=>{const gr=green(g.y0-lh*.6,g.y1+lh*.6);return{t:cleanA(g.t),gr}});
 const mx=Math.max(0,...ans.map(a=>a.gr)),found=mx>.004;
-// Zahlenfrage?
 let num=null;const numA=ans.find(a=>/^[\d.,]+\s*(m|km\/h|km|jahre?|promille|‰|mm|cm|%|t|kg|sekunden|s|minuten|monate)\b\.?$/i.test(a.t));
 if(numA&&ans.length<=2){const m=numA.t.match(/^([\d.,]+)\s*(.+)$/);num={n:parseFloat(m[1].replace(',','.')),u:m[2].replace(/\.$/,'')}}
 const shot=crop(cv,0,0,w,h,640);
@@ -310,14 +470,15 @@ return{q:qText,nr,fp,t:guessTopic(qText+' '+ans.map(a=>a.t).join(' ')),img,shot,
 function crop(cv,x,y,w,h,maxW=900){const s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;I={queue:fs,i:0,added:0,dup:0};nextShot()};
 async function nextShot(){
-if(I.i>=I.queue.length){app.innerHTML=head('Import fertig')+`<div class="res" style="background:var(--ok)"><div class="big">+${I.added} Fragen</div><p>${I.dup?`${I.dup} doppelte übersprungen · `:''}jetzt ${N()} Fragen drin</p></div>
-<div class="btns"><button class="b p" id="go1">Gleich lernen</button><button class="b y" id="more">Mehr Screenshots</button><button class="b" id="hm">Zur Übersicht</button></div>`;
-$('#go1').onclick=()=>{const o=open();o.length?start('learn',pick(o,15)):home()};$('#more').onclick=()=>fileIn.click();$('#hm').onclick=home;return}
+hideNav();
+if(I.i>=I.queue.length){app.innerHTML=head('Import fertig')+`<div class="res" style="background:var(--ok)"><div class="big">+${I.added} Fragen</div><p>${I.dup?`${I.dup} doppelte übersprungen · `:''}jetzt ${Q.length} eigene Fragen</p></div>
+<div class="btns"><button class="b p" id="go1">Gleich lernen</button><button class="b y" id="more">Mehr Screenshots</button><button class="b" id="hm">Fertig</button></div>`;
+$('#go1').onclick=()=>{const o=open(Q);o.length?start(pick(o,15)):home$()};$('#more').onclick=()=>fileIn.click();$('#hm').onclick=home$;return}
 app.innerHTML=head(`Screenshot ${I.i+1} von ${I.queue.length}`)+`<div class="load"><div class="spin"></div><b>Lese Screenshot …</b><p class="note" id="lp">Beim ersten Mal wird die Texterkennung geladen (ca. 2 MB).</p></div>`;
 try{D=await analyse(I.queue[I.i]);review()}
 catch(e){app.innerHTML=head('Fehler')+`<div class="warn">${esc(e.message||'Der Screenshot konnte nicht gelesen werden.')}</div><div class="btns"><button class="b p" id="sk">Weiter</button></div>`;$('#sk').onclick=()=>{I.i++;nextShot()}}}
 function review(){
-const num=!!D.num||isNum(D);if(isNum(D)&&!D.num)D.num=D.a;
+hideNav();const num=!!D.num||isNum(D);if(isNum(D)&&!D.num)D.num=D.a;
 const dup=!D.edit&&Q.some(q=>norm(q.q)===norm(D.q));
 app.innerHTML=head(D.edit?'Frage bearbeiten':`Screenshot ${I.i+1} von ${I.queue.length}`)+`
 ${D.edit?'':D.found||num?'':'<div class="warn">Lösung nicht erkannt – tippe auf ✓ bei den richtigen Antworten.</div>'}
@@ -331,7 +492,7 @@ ${num?`<label class="l">Lösung (Zahl + Einheit)</label><div class="split"><inpu
 <div><label class="l" for="ft">Thema</label><select id="ft">${Object.keys(T).map(k=>`<option value="${k}" ${k===D.t?'selected':''}>${T[k]}</option>`).join('')}</select></div></div>
 ${D.img?`<label class="l">Bild zur Frage</label><img class="pic" src="${D.img}" alt=""><button class="lnk" id="ri">Bild entfernen</button>`:''}
 <button class="lnk" id="tn">${num?'Ist keine Zahlenfrage':'Ist eine Zahlenfrage'}</button>
-<div class="btns" style="margin-top:8px"><button class="b p" id="sv" style="justify-content:center">${D.edit?'Speichern':'Passt – speichern'}</button>${D.edit?'<button class="b" id="sk" style="justify-content:center">Abbrechen</button>':`<button class="b" id="sk" style="justify-content:center">Überspringen</button>`}</div>`;
+<div class="btns" style="margin-top:8px"><button class="b p c" id="sv">${D.edit?'Speichern':'Passt – speichern'}</button><button class="b c" id="sk">${D.edit?'Abbrechen':'Überspringen'}</button></div>`;
 const sync=()=>{D.q=$('#fq').value;D.fp=+$('#ff').value;D.t=$('#ft').value;if($('#fn'))D.num={n:parseFloat($('#fn').value.replace(',','.')),u:$('#fu').value.trim()};else $$('[data-a]').forEach(t=>D.a[+t.dataset.a][0]=t.value)};
 if($('#sh'))$('#sh').onclick=()=>$('#sh').classList.toggle('full');
 $$('[data-c]').forEach(b=>b.onclick=()=>{sync();const k=+b.dataset.c;D.a[k][1]=D.a[k][1]?0:1;b.classList.toggle('on')});
@@ -352,8 +513,12 @@ if(dup)I.dup++;else{Q.push(q);I.added++;await saveQ()}
 I.i++;nextShot()};
 scrollTo(0,0)}
 function warn(m){const w=document.createElement('div');w.className='warn';w.textContent=m;$('#sv').parentNode.before(w)}
+// ---------- Tastatur ----------
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+if(R&&$('#go')&&e.key==='Enter'){const g=$('#go');if(!g.disabled){e.preventDefault();g.click()}}
+else if(E&&$('#nx')&&e.target.id!=='ni'){if(e.key==='ArrowRight'){e.preventDefault();$('#nx').click()}else if(e.key==='ArrowLeft'&&E.i){e.preventDefault();$('#pv').click()}}});
 // ---------- Start ----------
-idb('readonly',st=>st.get('qs')).then(v=>{Q=Array.isArray(v)?v:[];home()}).catch(()=>{Q=[];home()});
+idb('readonly',st=>st.get('qs')).then(v=>{Q=Array.isArray(v)?v:[];home$()}).catch(()=>{Q=[];home$()});
 }
 </script>
 </body>
